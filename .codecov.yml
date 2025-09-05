@@ -1,0 +1,62 @@
+codecov:
+  require_ci_to_pass: yes
+  notify:
+    wait_for_ci: yes
+
+coverage:
+  precision: 2
+  round: down
+  range: "70...100"
+
+  status:
+    project:
+      default:
+        target: 80%
+        threshold: 1%
+        base: auto
+    patch:
+      default:
+        target: 80%
+        threshold: 5%
+
+  ignore:
+    - "**/*.test.js"
+    - "**/*.test.ts"
+    - "**/*.test.tsx"
+    - "**/tests/**"
+    - "**/test/**"
+    - "**/mocks/**"
+    - "**/node_modules/**"
+    - "**/coverage/**"
+    - "**/*.config.js"
+    - "**/*.config.ts"
+    - "**/babel.config.js"
+    - "**/metro.config.js"
+    - "**/webpack.config.js"
+    - "**/jest.config.js"
+    - "**/cypress.config.js"
+
+flag_management:
+  individual_flags:
+    - name: backend
+      paths:
+        - backend/
+      carryforward: false
+    - name: frontend
+      paths:
+        - frontend/
+      carryforward: false
+    - name: ml-service
+      paths:
+        - ml-service/
+      carryforward: false
+
+comment:
+  layout: "reach,diff,flags,files,footer"
+  behavior: default
+  require_changes: false
+  require_base: no
+  require_head: yes
+
+github_checks:
+  annotations: true

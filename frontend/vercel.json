@@ -1,0 +1,130 @@
+{
+  "version": 2,
+  "name": "creatormarket-frontend",
+  "framework": "react-native-web",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "web-build",
+  "devCommand": "npm run dev:web",
+  "installCommand": "npm install",
+  "regions": ["iad1", "sfo1"],
+  "public": false,
+  
+  "env": {
+    "REACT_APP_ENV": "production",
+    "REACT_APP_SENTRY_ENVIRONMENT": "production",
+    "NODE_ENV": "production"
+  },
+  
+  "build": {
+    "env": {
+      "REACT_APP_API_URL": "@api_url",
+      "REACT_APP_SUPABASE_URL": "@supabase_url",
+      "REACT_APP_SUPABASE_ANON_KEY": "@supabase_anon_key",
+      "REACT_APP_STRIPE_PUBLIC_KEY": "@stripe_public_key",
+      "REACT_APP_SENTRY_DSN": "@sentry_dsn",
+      "REACT_APP_GA_MEASUREMENT_ID": "@ga_measurement_id",
+      "REACT_APP_CLOUDINARY_CLOUD_NAME": "@cloudinary_cloud_name",
+      "REACT_APP_CLOUDINARY_UPLOAD_PRESET": "@cloudinary_upload_preset",
+      "REACT_APP_PUSHER_KEY": "@pusher_key",
+      "REACT_APP_PUSHER_CLUSTER": "@pusher_cluster"
+    }
+  },
+  
+  "functions": {
+    "api/health.js": {
+      "memory": 128,
+      "maxDuration": 10
+    },
+    "api/og-image.js": {
+      "memory": 512,
+      "maxDuration": 30
+    },
+    "api/webhook/[provider].js": {
+      "memory": 256,
+      "maxDuration": 30
+    }
+  },
+  
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://api.creatormarket.io/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  
+  "crons": [
+    {
+      "path": "/api/cron/daily-metrics",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/cleanup-sessions",
+      "schedule": "0 */6 * * *"
+    }
+  ],
+  
+  "github": {
+    "enabled": true,
+    "autoAlias": true,
+    "silent": false,
+    "autoJobCancelation": true
+  }
+}

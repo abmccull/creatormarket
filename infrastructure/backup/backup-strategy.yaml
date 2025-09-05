@@ -1,0 +1,465 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-scripts
+  namespace: creatormarket
+data:
+  backup.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    
+    # Configuration
+    TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+    BACKUP_NAME="backup_${ENVIRONMENT}_${TIMESTAMP}"
+    S3_BUCKET="creatormarket-backups"
+    RETENTION_DAYS=30
+    
+    # Function to log messages
+    log() {
+      echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"
+    }
+    
+    # Function to send alerts
+    alert() {
+      curl -X POST $SLACK_WEBHOOK_URL \
+        -H 'Content-Type: application/json' \
+        -d "{\"text\": \"Backup Alert: $1\"}"
+    }
+    
+    # Database Backup
+    backup_database() {
+      log "Starting database backup..."
+      
+      # Create backup with compression
+      PGPASSWORD=$DB_PASSWORD pg_dump \
+        -h $DB_HOST \
+        -U $DB_USER \
+        -d $DB_NAME \
+        --verbose \
+        --no-owner \
+        --no-acl \
+        --format=custom \
+        --compress=9 \
+        --file="/tmp/${BACKUP_NAME}.dump"
+      
+      # Calculate checksum
+      CHECKSUM=$(sha256sum "/tmp/${BACKUP_NAME}.dump" | awk '{print $1}')
+      echo $CHECKSUM > "/tmp/${BACKUP_NAME}.checksum"
+      
+      # Upload to S3 with encryption
+      aws s3 cp "/tmp/${BACKUP_NAME}.dump" \
+        "s3://${S3_BUCKET}/postgres/${BACKUP_NAME}.dump" \
+        --storage-class STANDARD_IA \
+        --server-side-encryption AES256 \
+        --metadata "checksum=${CHECKSUM},timestamp=${TIMESTAMP}"
+      
+      aws s3 cp "/tmp/${BACKUP_NAME}.checksum" \
+        "s3://${S3_BUCKET}/postgres/${BACKUP_NAME}.checksum"
+      
+      # Cleanup local files
+      rm -f "/tmp/${BACKUP_NAME}.dump" "/tmp/${BACKUP_NAME}.checksum"
+      
+      log "Database backup completed: ${BACKUP_NAME}"
+    }
+    
+    # Redis Backup
+    backup_redis() {
+      log "Starting Redis backup..."
+      
+      # Trigger Redis BGSAVE
+      redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD BGSAVE
+      
+      # Wait for backup to complete
+      while [ $(redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD LASTSAVE) -eq $(redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD LASTSAVE) ]; do
+        sleep 1
+      done
+      
+      # Copy RDB file
+      redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD --rdb "/tmp/${BACKUP_NAME}.rdb"
+      
+      # Compress and upload
+      gzip -9 "/tmp/${BACKUP_NAME}.rdb"
+      
+      aws s3 cp "/tmp/${BACKUP_NAME}.rdb.gz" \
+        "s3://${S3_BUCKET}/redis/${BACKUP_NAME}.rdb.gz" \
+        --storage-class STANDARD_IA \
+        --server-side-encryption AES256
+      
+      rm -f "/tmp/${BACKUP_NAME}.rdb.gz"
+      
+      log "Redis backup completed: ${BACKUP_NAME}"
+    }
+    
+    # File Storage Backup
+    backup_files() {
+      log "Starting file storage backup..."
+      
+      # Sync files to S3
+      aws s3 sync /app/uploads \
+        "s3://${S3_BUCKET}/files/${TIMESTAMP}/" \
+        --storage-class STANDARD_IA \
+        --server-side-encryption AES256 \
+        --delete
+      
+      log "File storage backup completed"
+    }
+    
+    # Cleanup old backups
+    cleanup_old_backups() {
+      log "Cleaning up old backups..."
+      
+      # Delete backups older than retention period
+      aws s3api list-objects-v2 \
+        --bucket $S3_BUCKET \
+        --query "Contents[?LastModified<='$(date -d "$RETENTION_DAYS days ago" --iso-8601=seconds)'].Key" \
+        --output text | \
+      xargs -n1 -I{} aws s3 rm "s3://${S3_BUCKET}/{}"
+      
+      log "Cleanup completed"
+    }
+    
+    # Verify backup
+    verify_backup() {
+      log "Verifying backup..."
+      
+      # Test restore to verify backup integrity
+      aws s3 cp "s3://${S3_BUCKET}/postgres/${BACKUP_NAME}.dump" "/tmp/verify.dump"
+      
+      # Create test database
+      PGPASSWORD=$DB_PASSWORD createdb \
+        -h $DB_HOST \
+        -U $DB_USER \
+        "verify_${TIMESTAMP}"
+      
+      # Restore backup
+      PGPASSWORD=$DB_PASSWORD pg_restore \
+        -h $DB_HOST \
+        -U $DB_USER \
+        -d "verify_${TIMESTAMP}" \
+        --verbose \
+        --no-owner \
+        --no-acl \
+        "/tmp/verify.dump" || true
+      
+      # Check table counts
+      TABLE_COUNT=$(PGPASSWORD=$DB_PASSWORD psql \
+        -h $DB_HOST \
+        -U $DB_USER \
+        -d "verify_${TIMESTAMP}" \
+        -t -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'")
+      
+      # Drop test database
+      PGPASSWORD=$DB_PASSWORD dropdb \
+        -h $DB_HOST \
+        -U $DB_USER \
+        "verify_${TIMESTAMP}"
+      
+      rm -f "/tmp/verify.dump"
+      
+      if [ $TABLE_COUNT -gt 0 ]; then
+        log "Backup verification successful"
+        return 0
+      else
+        log "Backup verification failed"
+        alert "Backup verification failed for ${BACKUP_NAME}"
+        return 1
+      fi
+    }
+    
+    # Main execution
+    main() {
+      log "Starting backup process for environment: ${ENVIRONMENT}"
+      
+      # Create backup
+      backup_database
+      backup_redis
+      backup_files
+      
+      # Verify backup
+      verify_backup
+      
+      # Cleanup old backups
+      cleanup_old_backups
+      
+      # Send success notification
+      alert "Backup completed successfully: ${BACKUP_NAME}"
+      
+      # Update metrics
+      curl -X POST http://prometheus-pushgateway:9091/metrics/job/backup \
+        --data-binary @- <<EOF
+    backup_last_success_timestamp{environment="${ENVIRONMENT}"} $(date +%s)
+    backup_size_bytes{environment="${ENVIRONMENT}",type="postgres"} $(aws s3api head-object --bucket $S3_BUCKET --key "postgres/${BACKUP_NAME}.dump" --query ContentLength --output text)
+    EOF
+      
+      log "Backup process completed successfully"
+    }
+    
+    # Error handling
+    trap 'alert "Backup failed: ${BACKUP_NAME}"; exit 1' ERR
+    
+    # Run main function
+    main
+
+  restore.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    
+    # Configuration
+    S3_BUCKET="creatormarket-backups"
+    
+    # Function to log messages
+    log() {
+      echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"
+    }
+    
+    # List available backups
+    list_backups() {
+      log "Available backups:"
+      aws s3 ls "s3://${S3_BUCKET}/postgres/" | grep ".dump" | awk '{print $4}' | sort -r
+    }
+    
+    # Restore database
+    restore_database() {
+      local BACKUP_FILE=$1
+      
+      log "Starting database restore from: ${BACKUP_FILE}"
+      
+      # Download backup
+      aws s3 cp "s3://${S3_BUCKET}/postgres/${BACKUP_FILE}" "/tmp/${BACKUP_FILE}"
+      
+      # Verify checksum
+      if aws s3 cp "s3://${S3_BUCKET}/postgres/${BACKUP_FILE%.dump}.checksum" "/tmp/${BACKUP_FILE%.dump}.checksum"; then
+        EXPECTED_CHECKSUM=$(cat "/tmp/${BACKUP_FILE%.dump}.checksum")
+        ACTUAL_CHECKSUM=$(sha256sum "/tmp/${BACKUP_FILE}" | awk '{print $1}')
+        
+        if [ "$EXPECTED_CHECKSUM" != "$ACTUAL_CHECKSUM" ]; then
+          log "ERROR: Checksum mismatch!"
+          exit 1
+        fi
+        log "Checksum verified"
+      fi
+      
+      # Create restore point
+      RESTORE_POINT="restore_point_$(date +%Y%m%d_%H%M%S)"
+      PGPASSWORD=$DB_PASSWORD pg_dump \
+        -h $DB_HOST \
+        -U $DB_USER \
+        -d $DB_NAME \
+        --format=custom \
+        --file="/tmp/${RESTORE_POINT}.dump"
+      
+      aws s3 cp "/tmp/${RESTORE_POINT}.dump" \
+        "s3://${S3_BUCKET}/restore_points/${RESTORE_POINT}.dump"
+      
+      log "Restore point created: ${RESTORE_POINT}"
+      
+      # Drop existing connections
+      PGPASSWORD=$DB_PASSWORD psql \
+        -h $DB_HOST \
+        -U $DB_USER \
+        -d postgres \
+        -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB_NAME' AND pid <> pg_backend_pid();"
+      
+      # Restore database
+      PGPASSWORD=$DB_PASSWORD pg_restore \
+        -h $DB_HOST \
+        -U $DB_USER \
+        -d $DB_NAME \
+        --clean \
+        --if-exists \
+        --verbose \
+        --no-owner \
+        --no-acl \
+        "/tmp/${BACKUP_FILE}"
+      
+      # Cleanup
+      rm -f "/tmp/${BACKUP_FILE}" "/tmp/${BACKUP_FILE%.dump}.checksum" "/tmp/${RESTORE_POINT}.dump"
+      
+      log "Database restore completed"
+    }
+    
+    # Restore Redis
+    restore_redis() {
+      local BACKUP_FILE=$1
+      
+      log "Starting Redis restore from: ${BACKUP_FILE}"
+      
+      # Download and decompress backup
+      aws s3 cp "s3://${S3_BUCKET}/redis/${BACKUP_FILE}" "/tmp/${BACKUP_FILE}"
+      gunzip "/tmp/${BACKUP_FILE}"
+      
+      # Stop Redis writes
+      redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD CONFIG SET stop-writes-on-bgsave-error yes
+      redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD FLUSHALL
+      
+      # Restore data
+      redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD --pipe < "/tmp/${BACKUP_FILE%.gz}"
+      
+      # Resume normal operation
+      redis-cli -h $REDIS_HOST -a $REDIS_PASSWORD CONFIG SET stop-writes-on-bgsave-error no
+      
+      # Cleanup
+      rm -f "/tmp/${BACKUP_FILE%.gz}"
+      
+      log "Redis restore completed"
+    }
+    
+    # Main execution
+    case "${1:-}" in
+      list)
+        list_backups
+        ;;
+      restore-db)
+        if [ -z "${2:-}" ]; then
+          echo "Usage: $0 restore-db <backup-file>"
+          exit 1
+        fi
+        restore_database "$2"
+        ;;
+      restore-redis)
+        if [ -z "${2:-}" ]; then
+          echo "Usage: $0 restore-redis <backup-file>"
+          exit 1
+        fi
+        restore_redis "$2"
+        ;;
+      *)
+        echo "Usage: $0 {list|restore-db|restore-redis} [backup-file]"
+        exit 1
+        ;;
+    esac
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: database-backup
+  namespace: creatormarket
+spec:
+  schedule: "0 2,14 * * *"  # Twice daily at 2 AM and 2 PM
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata:
+          labels:
+            app: database-backup
+            type: cronjob
+        spec:
+          serviceAccountName: backup-operator
+          restartPolicy: OnFailure
+          containers:
+          - name: backup
+            image: registry.digitalocean.com/creatormarket/backup-tools:latest
+            command: ["/bin/bash", "/scripts/backup.sh"]
+            env:
+            - name: ENVIRONMENT
+              value: "production"
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: db-host
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: db-name
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: db-user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: db-password
+            - name: REDIS_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: redis-host
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: redis-password
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: aws-access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: aws-secret-access-key
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: SLACK_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: backup-secrets
+                  key: slack-webhook-url
+            volumeMounts:
+            - name: backup-scripts
+              mountPath: /scripts
+            - name: temp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 500m
+                memory: 1Gi
+              limits:
+                cpu: 2000m
+                memory: 4Gi
+          volumes:
+          - name: backup-scripts
+            configMap:
+              name: backup-scripts
+              defaultMode: 0755
+          - name: temp
+            emptyDir:
+              sizeLimit: 50Gi
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-operator
+  namespace: creatormarket
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backup-operator
+  namespace: creatormarket
+rules:
+- apiGroups: [""]
+  resources: ["pods", "pods/log"]
+  verbs: ["get", "list"]
+- apiGroups: ["batch"]
+  resources: ["jobs", "cronjobs"]
+  verbs: ["get", "list", "create"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backup-operator
+  namespace: creatormarket
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: backup-operator
+subjects:
+- kind: ServiceAccount
+  name: backup-operator
+  namespace: creatormarket

@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: creatormarket
+  labels:
+    name: creatormarket
+    environment: production
+    
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: creatormarket-staging
+  labels:
+    name: creatormarket-staging
+    environment: staging
+    
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: creatormarket-quota
+  namespace: creatormarket
+spec:
+  hard:
+    requests.cpu: "100"
+    requests.memory: 200Gi
+    limits.cpu: "200"
+    limits.memory: 400Gi
+    persistentvolumeclaims: "10"
+    services.loadbalancers: "5"
+    services.nodeports: "10"
+    
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: creatormarket-limits
+  namespace: creatormarket
+spec:
+  limits:
+  - default:
+      cpu: "2"
+      memory: 4Gi
+    defaultRequest:
+      cpu: 500m
+      memory: 1Gi
+    type: Container
+  - max:
+      storage: 100Gi
+    type: PersistentVolumeClaim

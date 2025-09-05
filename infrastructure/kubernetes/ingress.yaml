@@ -1,0 +1,232 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: creatormarket-ingress
+  namespace: creatormarket
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://creatormarket.io,https://www.creatormarket.io"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization"
+    nginx.ingress.kubernetes.io/cors-expose-headers: "Content-Length,Content-Range"
+    nginx.ingress.kubernetes.io/cors-max-age: "86400"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    nginx.ingress.kubernetes.io/modsecurity-transaction-id: "$request_id"
+    nginx.ingress.kubernetes.io/custom-http-errors: "404,500,502,503,504"
+    nginx.ingress.kubernetes.io/default-backend: default-backend
+spec:
+  tls:
+  - hosts:
+    - api.creatormarket.io
+    - ml.creatormarket.io
+    - ws.creatormarket.io
+    secretName: creatormarket-tls
+  rules:
+  - host: api.creatormarket.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: backend-api
+            port:
+              number: 5000
+  - host: ml.creatormarket.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ml-service
+            port:
+              number: 8000
+  - host: ws.creatormarket.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: websocket-service
+            port:
+              number: 3000
+              
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: default-backend
+  namespace: creatormarket
+spec:
+  selector:
+    app: default-backend
+  ports:
+  - port: 80
+    targetPort: 8080
+    
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: default-backend
+  namespace: creatormarket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: default-backend
+  template:
+    metadata:
+      labels:
+        app: default-backend
+    spec:
+      containers:
+      - name: default-backend
+        image: nginx:alpine
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: error-pages
+          mountPath: /usr/share/nginx/html
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+      volumes:
+      - name: error-pages
+        configMap:
+          name: error-pages
+      - name: nginx-config
+        configMap:
+          name: nginx-config
+          
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: error-pages
+  namespace: creatormarket
+data:
+  404.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>404 - Not Found</title>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
+            h1 { color: #333; font-size: 48px; margin-bottom: 10px; }
+            p { color: #666; font-size: 18px; }
+            a { color: #007bff; text-decoration: none; }
+            .container { background: white; border-radius: 10px; padding: 40px; max-width: 500px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>404</h1>
+            <p>The page you're looking for doesn't exist.</p>
+            <p><a href="https://creatormarket.io">Return to Homepage</a></p>
+        </div>
+    </body>
+    </html>
+  500.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>500 - Internal Server Error</title>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
+            h1 { color: #d9534f; font-size: 48px; margin-bottom: 10px; }
+            p { color: #666; font-size: 18px; }
+            .container { background: white; border-radius: 10px; padding: 40px; max-width: 500px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>500</h1>
+            <p>Something went wrong on our end.</p>
+            <p>We're working to fix it. Please try again later.</p>
+        </div>
+    </body>
+    </html>
+  502.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>502 - Bad Gateway</title>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
+            h1 { color: #f0ad4e; font-size: 48px; margin-bottom: 10px; }
+            p { color: #666; font-size: 18px; }
+            .container { background: white; border-radius: 10px; padding: 40px; max-width: 500px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>502</h1>
+            <p>We're having trouble connecting to our servers.</p>
+            <p>Please check back in a moment.</p>
+        </div>
+    </body>
+    </html>
+  503.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>503 - Service Unavailable</title>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
+            h1 { color: #f0ad4e; font-size: 48px; margin-bottom: 10px; }
+            p { color: #666; font-size: 18px; }
+            .container { background: white; border-radius: 10px; padding: 40px; max-width: 500px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>503</h1>
+            <p>We're performing scheduled maintenance.</p>
+            <p>We'll be back shortly!</p>
+        </div>
+    </body>
+    </html>
+    
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: creatormarket
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        server_name _;
+        root /usr/share/nginx/html;
+        
+        error_page 404 /404.html;
+        error_page 500 /500.html;
+        error_page 502 /502.html;
+        error_page 503 /503.html;
+        
+        location / {
+            try_files $uri $uri/ =404;
+        }
+        
+        location /health {
+            access_log off;
+            return 200 "healthy\n";
+            add_header Content-Type text/plain;
+        }
+    }

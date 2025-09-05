@@ -1,0 +1,147 @@
+{
+  "dashboard": {
+    "title": "CreatorMarket API Dashboard",
+    "tags": ["creatormarket", "api", "backend"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "id": 1,
+        "title": "Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(http_requests_total{job=\"backend-api\"}[5m])) by (method, status)",
+            "legendFormat": "{{method}} - {{status}}"
+          }
+        ],
+        "yaxes": [{"format": "reqps", "show": true}, {"show": false}]
+      },
+      {
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "id": 2,
+        "title": "Response Time (95th percentile)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"backend-api\"}[5m])) by (le, route))",
+            "legendFormat": "{{route}}"
+          }
+        ],
+        "yaxes": [{"format": "s", "show": true}, {"show": false}]
+      },
+      {
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8},
+        "id": 3,
+        "title": "Error Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(http_requests_total{job=\"backend-api\",status=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=\"backend-api\"}[5m]))",
+            "legendFormat": "Error Rate"
+          }
+        ],
+        "yaxes": [{"format": "percentunit", "show": true}, {"show": false}],
+        "thresholds": [
+          {"value": 0.01, "colorMode": "critical", "fill": true, "line": true}
+        ]
+      },
+      {
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 8},
+        "id": 4,
+        "title": "Active Connections",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(nodejs_active_handles_total{job=\"backend-api\"})",
+            "legendFormat": "Active Handles"
+          },
+          {
+            "expr": "sum(nodejs_active_requests_total{job=\"backend-api\"})",
+            "legendFormat": "Active Requests"
+          }
+        ]
+      },
+      {
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 8},
+        "id": 5,
+        "title": "Memory Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(container_memory_usage_bytes{pod=~\"backend-api-.*\"}) by (pod)",
+            "legendFormat": "{{pod}}"
+          }
+        ],
+        "yaxes": [{"format": "bytes", "show": true}, {"show": false}]
+      },
+      {
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+        "id": 6,
+        "title": "Database Query Performance",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(db_query_duration_seconds_bucket{job=\"backend-api\"}[5m])) by (le, query_type))",
+            "legendFormat": "{{query_type}}"
+          }
+        ],
+        "yaxes": [{"format": "s", "show": true}, {"show": false}]
+      },
+      {
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+        "id": 7,
+        "title": "Cache Hit Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(cache_hits_total{job=\"backend-api\"}[5m])) / (sum(rate(cache_hits_total{job=\"backend-api\"}[5m])) + sum(rate(cache_misses_total{job=\"backend-api\"}[5m])))",
+            "legendFormat": "Hit Rate"
+          }
+        ],
+        "yaxes": [{"format": "percentunit", "show": true}, {"show": false}]
+      },
+      {
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 24},
+        "id": 8,
+        "title": "Queue Size",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(bull_queue_size{job=\"backend-api\"}) by (queue_name)",
+            "legendFormat": "{{queue_name}}"
+          }
+        ]
+      },
+      {
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 24},
+        "id": 9,
+        "title": "WebSocket Connections",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(websocket_connections_active{job=\"backend-api\"})",
+            "legendFormat": "Active Connections"
+          }
+        ]
+      },
+      {
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 24},
+        "id": 10,
+        "title": "API Endpoints by Response Time",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "topk(10, histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"backend-api\"}[5m])) by (le, route)))",
+            "format": "table",
+            "instant": true
+          }
+        ]
+      }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 16,
+    "version": 1,
+    "uid": "creatormarket-api"
+  }
+}

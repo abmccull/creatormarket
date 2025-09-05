@@ -1,0 +1,20 @@
+# DigitalOcean Configuration
+do_token = "dop_v1_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# Cloudflare Configuration
+cf_api_token = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# Database Configuration
+db_password = "your-secure-database-password"
+
+# Environment Configuration
+environment = "production"
+region      = "nyc3"
+
+# Additional Variables (uncomment as needed)
+# k8s_version     = "1.29.1-do.0"
+# db_size         = "db-s-2vcpu-4gb"
+# redis_size      = "db-s-1vcpu-1gb"
+# node_pool_size  = "s-4vcpu-8gb"
+# min_nodes       = 3
+# max_nodes       = 10

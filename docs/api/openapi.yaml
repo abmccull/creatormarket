@@ -1,0 +1,1413 @@
+openapi: 3.0.3
+info:
+  title: Creator-Brand Equity Partnership Marketplace API
+  description: |
+    REST API for the Creator-Brand Equity Partnership Marketplace platform.
+    
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <token>
+    ```
+    
+    ## Rate Limiting
+    - Public endpoints: 100 requests per 15 minutes
+    - Authenticated endpoints: 1000 requests per 15 minutes
+    - Premium tier: 5000 requests per 15 minutes
+    
+    ## Error Handling
+    All errors follow a consistent format with appropriate HTTP status codes.
+  version: 1.0.0
+  contact:
+    email: api@creatormarket.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.creatormarket.com/v1
+    description: Production server
+  - url: https://staging-api.creatormarket.com/v1
+    description: Staging server
+  - url: http://localhost:5000/api
+    description: Development server
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Users
+    description: User profile management
+  - name: Creators
+    description: Creator-specific operations
+  - name: Brands
+    description: Brand-specific operations
+  - name: Matching
+    description: AI-powered matching system
+  - name: Agreements
+    description: Partnership agreement management
+  - name: Negotiations
+    description: Negotiation and messaging
+  - name: Analytics
+    description: Analytics and reporting
+  - name: Admin
+    description: Administrative operations
+
+paths:
+  # Authentication Endpoints
+  /auth/signup:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user
+      description: Create a new user account (creator or brand)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user and receive JWT tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/refresh:
+    post:
+      tags:
+        - Authentication
+      summary: Refresh access token
+      description: Use refresh token to get new access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: User logout
+      description: Invalidate current session
+      responses:
+        '204':
+          description: Logout successful
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/forgot-password:
+    post:
+      tags:
+        - Authentication
+      summary: Request password reset
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Reset email sent
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # User Management
+  /users/profile:
+    get:
+      tags:
+        - Users
+      summary: Get current user profile
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    
+    put:
+      tags:
+        - Users
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /users/{userId}:
+    get:
+      tags:
+        - Users
+      summary: Get user by ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicUserProfile'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # Creator Endpoints
+  /creators/profile:
+    get:
+      tags:
+        - Creators
+      summary: Get creator profile
+      responses:
+        '200':
+          description: Creator profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatorProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    
+    put:
+      tags:
+        - Creators
+      summary: Update creator profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCreatorProfile'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatorProfile'
+
+  /creators/metrics:
+    get:
+      tags:
+        - Creators
+      summary: Get creator metrics
+      responses:
+        '200':
+          description: Creator metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatorMetrics'
+
+  # Brand Endpoints
+  /brands/profile:
+    get:
+      tags:
+        - Brands
+      summary: Get brand profile
+      responses:
+        '200':
+          description: Brand profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    
+    put:
+      tags:
+        - Brands
+      summary: Update brand profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBrandProfile'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandProfile'
+
+  # Matching System
+  /matches:
+    get:
+      tags:
+        - Matching
+      summary: Get match recommendations
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: minScore
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+      responses:
+        '200':
+          description: Match recommendations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Match'
+                  total:
+                    type: integer
+                  hasMore:
+                    type: boolean
+
+  /matches/{matchId}/accept:
+    post:
+      tags:
+        - Matching
+      summary: Accept a match
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Match accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Match'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /matches/{matchId}/reject:
+    post:
+      tags:
+        - Matching
+      summary: Reject a match
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Match rejected
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /matches/calculate:
+    post:
+      tags:
+        - Matching
+      summary: Calculate match score
+      description: Calculate compatibility score between creator and brand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                creatorId:
+                  type: string
+                  format: uuid
+                brandId:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Match score calculated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchScore'
+
+  # Agreement Management
+  /agreements:
+    get:
+      tags:
+        - Agreements
+      summary: List user agreements
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, pending_signatures, signed, cancelled, expired]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of agreements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agreements:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Agreement'
+                  total:
+                    type: integer
+    
+    post:
+      tags:
+        - Agreements
+      summary: Create new agreement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAgreement'
+      responses:
+        '201':
+          description: Agreement created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agreement'
+
+  /agreements/{agreementId}:
+    get:
+      tags:
+        - Agreements
+      summary: Get agreement details
+      parameters:
+        - name: agreementId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Agreement details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agreement'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /agreements/{agreementId}/sign:
+    post:
+      tags:
+        - Agreements
+      summary: Sign agreement
+      parameters:
+        - name: agreementId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                signature:
+                  type: string
+                  description: Digital signature
+      responses:
+        '200':
+          description: Agreement signed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agreement'
+
+  # Negotiation
+  /negotiations/{negotiationId}/messages:
+    get:
+      tags:
+        - Negotiations
+      summary: Get negotiation messages
+      parameters:
+        - name: negotiationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: before
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+                  hasMore:
+                    type: boolean
+    
+    post:
+      tags:
+        - Negotiations
+      summary: Send negotiation message
+      parameters:
+        - name: negotiationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  maxLength: 2000
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: uri
+      responses:
+        '201':
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+
+  # Analytics
+  /analytics/dashboard:
+    get:
+      tags:
+        - Analytics
+      summary: Get dashboard analytics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month, year]
+            default: month
+      responses:
+        '200':
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardAnalytics'
+
+  /analytics/partnerships:
+    get:
+      tags:
+        - Analytics
+      summary: Get partnership analytics
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Partnership analytics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnershipAnalytics'
+
+  # Admin Endpoints
+  /admin/users:
+    get:
+      tags:
+        - Admin
+      summary: List all users (admin only)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [creator, brand, admin]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, suspended]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminUserView'
+                  total:
+                    type: integer
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/metrics:
+    get:
+      tags:
+        - Admin
+      summary: Get platform metrics (admin only)
+      responses:
+        '200':
+          description: Platform metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformMetrics'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Request Schemas
+    SignupRequest:
+      type: object
+      required:
+        - email
+        - password
+        - role
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 12
+        role:
+          type: string
+          enum: [creator, brand]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        referralCode:
+          type: string
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+          default: false
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+
+    UpdateCreatorProfile:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: string
+          maxLength: 500
+        contentCategories:
+          type: array
+          items:
+            type: string
+        primaryPlatform:
+          type: string
+          enum: [youtube, tiktok, instagram, twitter, linkedin]
+        socialHandles:
+          type: object
+          properties:
+            youtube:
+              type: string
+            tiktok:
+              type: string
+            instagram:
+              type: string
+            twitter:
+              type: string
+            linkedin:
+              type: string
+        minEquityPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        maxEquityPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    UpdateBrandProfile:
+      type: object
+      properties:
+        companyName:
+          type: string
+        industry:
+          type: string
+        description:
+          type: string
+          maxLength: 1000
+        website:
+          type: string
+          format: uri
+        targetAudience:
+          type: array
+          items:
+            type: string
+        preferredContentTypes:
+          type: array
+          items:
+            type: string
+        minCreatorFollowers:
+          type: integer
+          minimum: 0
+        maxEquityOffering:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    CreateAgreement:
+      type: object
+      required:
+        - matchId
+        - terms
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        terms:
+          type: object
+          properties:
+            equityPercentage:
+              type: number
+              minimum: 0
+              maximum: 100
+            vestingPeriod:
+              type: integer
+              description: Vesting period in months
+            deliverables:
+              type: array
+              items:
+                type: string
+            startDate:
+              type: string
+              format: date
+            endDate:
+              type: string
+              format: date
+
+    # Response Schemas
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserProfile'
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Token expiry in seconds
+
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [creator, brand, admin]
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+        emailVerified:
+          type: boolean
+        phoneVerified:
+          type: boolean
+        twoFactorEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PublicUserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+        role:
+          type: string
+          enum: [creator, brand]
+        verifiedStatus:
+          type: boolean
+
+    CreatorProfile:
+      allOf:
+        - $ref: '#/components/schemas/UserProfile'
+        - type: object
+          properties:
+            displayName:
+              type: string
+            bio:
+              type: string
+            contentCategories:
+              type: array
+              items:
+                type: string
+            primaryPlatform:
+              type: string
+            totalFollowers:
+              type: integer
+            avgEngagementRate:
+              type: number
+            monthlyViews:
+              type: integer
+            audienceDemographics:
+              type: object
+            socialMetrics:
+              type: object
+            verificationStatus:
+              type: string
+              enum: [pending, verified, rejected]
+
+    BrandProfile:
+      allOf:
+        - $ref: '#/components/schemas/UserProfile'
+        - type: object
+          properties:
+            companyName:
+              type: string
+            industry:
+              type: string
+            description:
+              type: string
+            website:
+              type: string
+              format: uri
+            employeeCount:
+              type: string
+            fundingStage:
+              type: string
+            targetAudience:
+              type: array
+              items:
+                type: string
+            preferredContentTypes:
+              type: array
+              items:
+                type: string
+            verificationStatus:
+              type: string
+              enum: [pending, verified, rejected]
+
+    Match:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        creatorId:
+          type: string
+          format: uuid
+        brandId:
+          type: string
+          format: uuid
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        status:
+          type: string
+          enum: [pending, accepted, rejected, expired]
+        matchReasons:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        creator:
+          $ref: '#/components/schemas/PublicUserProfile'
+        brand:
+          $ref: '#/components/schemas/PublicUserProfile'
+
+    MatchScore:
+      type: object
+      properties:
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        factors:
+          type: object
+          properties:
+            audienceOverlap:
+              type: number
+            contentAlignment:
+              type: number
+            engagementCompatibility:
+              type: number
+            valueAlignment:
+              type: number
+        explanation:
+          type: string
+
+    Agreement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        matchId:
+          type: string
+          format: uuid
+        creatorId:
+          type: string
+          format: uuid
+        brandId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [draft, pending_signatures, signed, cancelled, expired]
+        terms:
+          type: object
+        signatures:
+          type: array
+          items:
+            type: object
+            properties:
+              userId:
+                type: string
+                format: uuid
+              signedAt:
+                type: string
+                format: date-time
+              ipAddress:
+                type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        negotiationId:
+          type: string
+          format: uuid
+        senderId:
+          type: string
+          format: uuid
+        content:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              url:
+                type: string
+                format: uri
+              type:
+                type: string
+              name:
+                type: string
+        readAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    CreatorMetrics:
+      type: object
+      properties:
+        totalFollowers:
+          type: integer
+        followerGrowth:
+          type: object
+          properties:
+            daily:
+              type: number
+            weekly:
+              type: number
+            monthly:
+              type: number
+        engagementRate:
+          type: number
+        averageViews:
+          type: integer
+        topContent:
+          type: array
+          items:
+            type: object
+        audienceDemographics:
+          type: object
+          properties:
+            age:
+              type: object
+            gender:
+              type: object
+            location:
+              type: object
+            interests:
+              type: array
+              items:
+                type: string
+
+    DashboardAnalytics:
+      type: object
+      properties:
+        overview:
+          type: object
+          properties:
+            totalMatches:
+              type: integer
+            activeAgreements:
+              type: integer
+            totalRevenue:
+              type: number
+            growthRate:
+              type: number
+        matches:
+          type: object
+          properties:
+            new:
+              type: integer
+            accepted:
+              type: integer
+            rejected:
+              type: integer
+            conversionRate:
+              type: number
+        agreements:
+          type: object
+          properties:
+            drafts:
+              type: integer
+            pending:
+              type: integer
+            signed:
+              type: integer
+            totalValue:
+              type: number
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              matches:
+                type: integer
+              agreements:
+                type: integer
+              revenue:
+                type: number
+
+    PartnershipAnalytics:
+      type: object
+      properties:
+        totalPartnerships:
+          type: integer
+        averageEquity:
+          type: number
+        topPerformers:
+          type: array
+          items:
+            type: object
+        roi:
+          type: object
+          properties:
+            overall:
+              type: number
+            byCategory:
+              type: object
+        trends:
+          type: array
+          items:
+            type: object
+
+    AdminUserView:
+      allOf:
+        - $ref: '#/components/schemas/UserProfile'
+        - type: object
+          properties:
+            lastLoginAt:
+              type: string
+              format: date-time
+            registrationIp:
+              type: string
+            totalAgreements:
+              type: integer
+            totalRevenue:
+              type: number
+            flags:
+              type: array
+              items:
+                type: string
+            notes:
+              type: string
+
+    PlatformMetrics:
+      type: object
+      properties:
+        users:
+          type: object
+          properties:
+            total:
+              type: integer
+            creators:
+              type: integer
+            brands:
+              type: integer
+            active:
+              type: integer
+            newThisMonth:
+              type: integer
+        matches:
+          type: object
+          properties:
+            total:
+              type: integer
+            successRate:
+              type: number
+            averageScore:
+              type: number
+        agreements:
+          type: object
+          properties:
+            total:
+              type: integer
+            totalValue:
+              type: number
+            averageEquity:
+              type: number
+        revenue:
+          type: object
+          properties:
+            monthly:
+              type: number
+            annual:
+              type: number
+            growth:
+              type: number
+        system:
+          type: object
+          properties:
+            uptime:
+              type: number
+            responseTime:
+              type: number
+            errorRate:
+              type: number
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "BAD_REQUEST"
+            message: "Invalid input data"
+            details:
+              field: "email"
+              reason: "Invalid email format"
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "UNAUTHORIZED"
+            message: "Authentication required"
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "FORBIDDEN"
+            message: "Insufficient permissions"
+
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "NOT_FOUND"
+            message: "Resource not found"
+
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "CONFLICT"
+            message: "Resource already exists"
+
+    TooManyRequests:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "RATE_LIMIT_EXCEEDED"
+            message: "Too many requests"
+            details:
+              retryAfter: 900
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "INTERNAL_ERROR"
+            message: "An unexpected error occurred"
