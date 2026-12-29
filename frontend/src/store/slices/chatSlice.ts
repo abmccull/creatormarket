@@ -1,8 +1,9 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { getUnknownErrorMessage } from '@/utils/errors'
 
 interface ChatState {
-  threads: any[]
-  messages: Record<string, any[]>
+  threads: unknown[]
+  messages: Record<string, unknown[]>
   activeThread: string | null
   isLoading: boolean
   error: string | null
@@ -22,8 +23,8 @@ export const fetchChatThreads = createAsyncThunk(
     try {
       // TODO: Implement actual API call
       return []
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )

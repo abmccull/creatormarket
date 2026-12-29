@@ -31,15 +31,18 @@ class UserService {
 
       // Create role-specific profile
       if (role === 'creator') {
+        const displayName = [firstName, lastName].filter(Boolean).join(' ').trim()
+          || email.split('@')[0];
         const { error: creatorError } = await supabaseAdmin
           .from('creators')
           .insert({
             user_id: userId,
+            display_name: displayName,
             bio: null,
-            youtube_id: null,
-            tiktok_id: null,
-            follower_count: 0,
-            engagement_rate: 0
+            youtube_channel_id: null,
+            tiktok_username: null,
+            total_followers: 0,
+            avg_engagement_rate: 0
           });
         
         if (creatorError) throw creatorError;
@@ -48,9 +51,9 @@ class UserService {
           .from('brands')
           .insert({
             user_id: userId,
-            company_name: null,
+            company_name: userData.companyName || 'Untitled brand',
             industry: null,
-            ideal_profile: {}
+            ideal_creator_profile: {}
           });
         
         if (brandError) throw brandError;
@@ -127,7 +130,7 @@ class UserService {
     if (user.role === 'creator') {
       const { data: creator } = await supabaseAdmin
         .from('creators')
-        .select('bio, youtube_id, tiktok_id, follower_count, engagement_rate')
+        .select('display_name, bio, youtube_channel_id, tiktok_username, total_followers, avg_engagement_rate')
         .eq('user_id', userId)
         .single();
       
@@ -135,7 +138,7 @@ class UserService {
     } else if (user.role === 'brand') {
       const { data: brand } = await supabaseAdmin
         .from('brands')
-        .select('company_name, industry, ideal_profile')
+        .select('company_name, industry, ideal_creator_profile')
         .eq('user_id', userId)
         .single();
       
@@ -156,10 +159,10 @@ class UserService {
       const creatorUpdates = {};
       
       if (updateData.bio !== undefined) creatorUpdates.bio = updateData.bio;
-      if (updateData.youtubeId !== undefined) creatorUpdates.youtube_id = updateData.youtubeId;
-      if (updateData.tiktokId !== undefined) creatorUpdates.tiktok_id = updateData.tiktokId;
-      if (updateData.followerCount !== undefined) creatorUpdates.follower_count = updateData.followerCount;
-      if (updateData.engagementRate !== undefined) creatorUpdates.engagement_rate = updateData.engagementRate;
+      if (updateData.youtubeId !== undefined) creatorUpdates.youtube_channel_id = updateData.youtubeId;
+      if (updateData.tiktokId !== undefined) creatorUpdates.tiktok_username = updateData.tiktokId;
+      if (updateData.followerCount !== undefined) creatorUpdates.total_followers = updateData.followerCount;
+      if (updateData.engagementRate !== undefined) creatorUpdates.avg_engagement_rate = updateData.engagementRate;
 
       if (Object.keys(creatorUpdates).length > 0) {
         const { error } = await supabaseAdmin
@@ -174,7 +177,7 @@ class UserService {
       
       if (updateData.companyName !== undefined) brandUpdates.company_name = updateData.companyName;
       if (updateData.industry !== undefined) brandUpdates.industry = updateData.industry;
-      if (updateData.idealProfile !== undefined) brandUpdates.ideal_profile = updateData.idealProfile;
+      if (updateData.idealProfile !== undefined) brandUpdates.ideal_creator_profile = updateData.idealProfile;
 
       if (Object.keys(brandUpdates).length > 0) {
         const { error } = await supabaseAdmin
@@ -194,9 +197,9 @@ class UserService {
     
     const updates = {};
     if (platform === 'youtube') {
-      updates.youtube_id = accountId;
+      updates.youtube_channel_id = accountId;
     } else if (platform === 'tiktok') {
-      updates.tiktok_id = accountId;
+      updates.tiktok_username = accountId;
     }
 
     const { error } = await supabaseAdmin
@@ -230,7 +233,8 @@ class UserService {
   }
 
   sanitizeUser(user) {
-    const { password_hash, ...sanitized } = user;
+    const sanitized = { ...user };
+    delete sanitized.password_hash;
     return sanitized;
   }
 }

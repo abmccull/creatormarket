@@ -163,41 +163,17 @@ export const LandingPage: React.FC = () => {
 
   const testimonials = [
     {
-      quote: "CreatorMarket transformed my sponsorship strategy. Instead of one-off payments, I now own equity in 5 amazing startups that are growing rapidly. My portfolio is worth 10x what I made from traditional sponsorships.",
+      quote: "[PLACEHOLDER: customer testimonial not available]",
       author: {
-        name: "Sarah Chen",
-        role: "YouTube Creator",
-        company: "1.2M Subscribers"
+        name: "[PLACEHOLDER: name]",
+        role: "[PLACEHOLDER: role]",
+        company: "[PLACEHOLDER: affiliation]"
       },
       metrics: {
-        label: "Portfolio Value Growth",
-        value: "847%"
+        label: "[PLACEHOLDER: metric label]",
+        value: "[PLACEHOLDER]"
       },
       variant: 'featured' as const
-    },
-    {
-      quote: "We found our perfect creator partners through CreatorMarket. They're not just promoting our product - they're invested in our success. Our CAC dropped by 60% and retention improved dramatically.",
-      author: {
-        name: "Marcus Rodriguez",
-        role: "CMO",
-        company: "FitTech Startup"
-      },
-      metrics: {
-        label: "Customer Acquisition Cost Reduction",
-        value: "60%"
-      }
-    },
-    {
-      quote: "The platform makes equity partnerships so simple. Legal docs, equity tracking, payments - everything is automated. I can focus on creating great content while building long-term wealth.",
-      author: {
-        name: "Alex Thompson",
-        role: "TikTok Creator",
-        company: "800K Followers"
-      },
-      metrics: {
-        label: "Time Saved on Admin",
-        value: "15hrs/week"
-      }
     }
   ];
 
@@ -245,15 +221,15 @@ export const LandingPage: React.FC = () => {
       >
         <HeroStats>
           <HeroStat>
-            <HeroStatValue>$2.1B</HeroStatValue>
+            <HeroStatValue>[PLACEHOLDER]</HeroStatValue>
             <HeroStatLabel>Equity Distributed</HeroStatLabel>
           </HeroStat>
           <HeroStat>
-            <HeroStatValue>1,200+</HeroStatValue>
+            <HeroStatValue>[PLACEHOLDER]</HeroStatValue>
             <HeroStatLabel>Active Partnerships</HeroStatLabel>
           </HeroStat>
           <HeroStat>
-            <HeroStatValue>247%</HeroStatValue>
+            <HeroStatValue>[PLACEHOLDER]</HeroStatValue>
             <HeroStatLabel>Avg. Portfolio Growth</HeroStatLabel>
           </HeroStat>
         </HeroStats>
@@ -270,33 +246,33 @@ export const LandingPage: React.FC = () => {
             </SectionTitle>
             <SectionSubtitle>
               <Typography variant="body1" color="textSecondary">
-                Join thousands of creators and hundreds of brands who are building the future of partnerships together.
+                [PLACEHOLDER: community size is not published.]
               </Typography>
             </SectionSubtitle>
           </SectionHeader>
 
           <StatsGrid>
             <StatCard
-              value="2,847"
+              value="[PLACEHOLDER]"
               label="Verified Creators"
-              suffix="+"
+              suffix=""
               description="Across YouTube, TikTok, Instagram, and more"
               variant="primary"
             />
             <StatCard
-              value="485"
+              value="[PLACEHOLDER]"
               label="Partner Brands"
-              suffix="+"
+              suffix=""
               description="From startups to unicorns"
               variant="accent"
             />
             <StatCard
-              value="$127M"
+              value="[PLACEHOLDER]"
               label="Creator Portfolio Value"
               description="Current market value of all creator equity"
             />
             <StatCard
-              value="94%"
+              value="[PLACEHOLDER]"
               label="Partnership Success Rate"
               description="Partnerships meeting performance goals"
             />
@@ -366,7 +342,7 @@ export const LandingPage: React.FC = () => {
             Ready to Build Your Partnership Portfolio?
           </Typography>
           <Typography variant="body1" color="textSecondary" style={{ marginBottom: theme.spacing.xl }}>
-            Join thousands of creators and brands who are already building wealth through equity partnerships.
+            [PLACEHOLDER: community size is not published.]
             Get started today and transform your creator economy strategy.
           </Typography>
           <CTAButtons>

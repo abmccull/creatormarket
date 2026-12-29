@@ -75,7 +75,7 @@ class AgreementService {
         matches(
           creator_id,
           brand_id,
-          creators(user_id, bio, follower_count),
+          creators(user_id, bio, total_followers),
           brands(user_id, company_name, industry)
         )
       `)
@@ -145,7 +145,7 @@ class AgreementService {
         matches(
           creator_id,
           brand_id,
-          creators(user_id, bio, follower_count),
+          creators(user_id, bio, total_followers),
           brands(user_id, company_name, industry)
         )
       `)

@@ -1,6 +1,8 @@
-// Marketing pages
-export { LandingPage } from '../screens/marketing/LandingPage';
-export { HowItWorksPage } from '../screens/marketing/HowItWorksPage';
-export { ForCreatorsPage } from '../screens/marketing/ForCreatorsPage';
-export { ForBrandsPage } from '../screens/marketing/ForBrandsPage';
-export { PricingPage } from '../screens/marketing/PricingPage';
+export { default as LandingPage } from './LandingPage'
+export { default as AboutPage } from './AboutPage'
+export { default as FeaturesPage } from './FeaturesPage'
+export { default as PricingPage } from './PricingPage'
+export { default as ContactPage } from './ContactPage'
+export { default as HowItWorksPage } from './HowItWorksPage'
+export { default as ForCreatorsPage } from './ForCreatorsPage'
+export { default as ForBrandsPage } from './ForBrandsPage'

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -8,7 +7,7 @@ import { toast } from 'react-toastify'
 
 import { useAppDispatch, useAppSelector } from '@store/index'
 import { signupUser } from '@store/slices/authSlice'
-import type { SignupForm } from '@types/index'
+import type { SignupForm } from '@models/index'
 
 const schema = yup.object({
   email: yup.string().email('Invalid email').required('Email is required'),
@@ -115,7 +114,7 @@ export default function SignupPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<SignupForm>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as never,
   })
 
   const onSubmit = async (data: SignupForm) => {
@@ -135,7 +134,7 @@ export default function SignupPage() {
 
       {error && <ErrorText style={{ display: 'block', marginBottom: '1rem' }}>{error}</ErrorText>}
 
-      <Form onSubmit={handleSubmit(onSubmit)}>
+      <Form onSubmit={handleSubmit(onSubmit as never)}>
         <FormGroup>
           <Label htmlFor="userType">Account Type</Label>
           <Select {...register('userType')} id="userType">

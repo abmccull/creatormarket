@@ -2,7 +2,8 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit'
 import { authService } from '@/lib/supabase'
 import { creatorService, brandService } from '@services/api'
 import type { User } from '@supabase/supabase-js'
-import type { CreatorProfile, BrandProfile, LoginForm, SignupForm } from '@types/index'
+import type { CreatorProfile, BrandProfile, LoginForm, SignupForm } from '@models/index'
+import { getUnknownErrorMessage } from '@/utils/errors'
 
 interface AuthState {
   user: User | null
@@ -65,8 +66,8 @@ export const loginUser = createAsyncThunk(
         userType,
         needsOnboarding: !profile,
       }
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -89,8 +90,8 @@ export const signupUser = createAsyncThunk(
         needsVerification: !data.session,
         needsOnboarding: true,
       }
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -106,8 +107,8 @@ export const signInWithGoogle = createAsyncThunk(
       }
 
       return data
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -123,8 +124,8 @@ export const signInWithLinkedIn = createAsyncThunk(
       }
 
       return data
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -138,8 +139,8 @@ export const logoutUser = createAsyncThunk(
         return rejectWithValue(error.message)
       }
       return true
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -184,8 +185,8 @@ export const getCurrentUser = createAsyncThunk(
         userType,
         needsOnboarding: !profile,
       }
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -199,8 +200,8 @@ export const forgotPassword = createAsyncThunk(
         return rejectWithValue(error.message)
       }
       return true
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -214,8 +215,8 @@ export const updatePassword = createAsyncThunk(
         return rejectWithValue(error.message)
       }
       return true
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )
@@ -223,7 +224,7 @@ export const updatePassword = createAsyncThunk(
 export const completeOnboarding = createAsyncThunk(
   'auth/completeOnboarding',
   async (
-    { userType, profileData }: { userType: 'creator' | 'brand'; profileData: any },
+    { userType, profileData }: { userType: 'creator' | 'brand'; profileData: Record<string, unknown> },
     { getState, rejectWithValue }
   ) => {
     try {
@@ -239,12 +240,12 @@ export const completeOnboarding = createAsyncThunk(
         profile = await creatorService.create({
           user_id: userId,
           ...profileData,
-        })
+        } as unknown as Omit<CreatorProfile, 'id' | 'created_at' | 'updated_at'>)
       } else {
         profile = await brandService.create({
           user_id: userId,
           ...profileData,
-        })
+        } as unknown as Omit<BrandProfile, 'id' | 'created_at' | 'updated_at'>)
       }
 
       return {
@@ -252,8 +253,8 @@ export const completeOnboarding = createAsyncThunk(
         userType,
         needsOnboarding: false,
       }
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )

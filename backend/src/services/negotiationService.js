@@ -205,8 +205,8 @@ class NegotiationService {
       .from('matches')
       .select(`
         *,
-        creators(follower_count, engagement_rate, youtube_id, tiktok_id),
-        brands(company_name, industry, ideal_profile)
+        creators(total_followers, avg_engagement_rate, youtube_channel_id, tiktok_username),
+        brands(company_name, industry, ideal_creator_profile)
       `)
       .eq('id', matchId)
       .single();
@@ -222,7 +222,7 @@ class NegotiationService {
       context: {
         current_split: negotiation.suggested_equity_split,
         message_count: negotiation.messages?.length || 0,
-        match_score: match.score
+        match_score: match.match_score
       }
     };
   }
@@ -235,14 +235,14 @@ class NegotiationService {
     let suggestions = [];
 
     // Follower-based suggestions
-    if (creator.follower_count > 100000) {
+    if (creator.total_followers > 100000) {
       suggestions.push({
         type: 'equity_adjustment',
         reason: 'High follower count',
         suggestion: 'Consider increasing creator equity to 60-65% due to substantial audience reach',
         confidence: 0.8
       });
-    } else if (creator.follower_count < 10000) {
+    } else if (creator.total_followers < 10000) {
       suggestions.push({
         type: 'equity_adjustment',
         reason: 'Growing audience',
@@ -252,7 +252,7 @@ class NegotiationService {
     }
 
     // Engagement-based suggestions
-    if (creator.engagement_rate > 5) {
+    if (creator.avg_engagement_rate > 5) {
       suggestions.push({
         type: 'value_proposition',
         reason: 'High engagement rate',

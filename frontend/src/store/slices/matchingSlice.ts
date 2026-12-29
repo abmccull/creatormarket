@@ -1,8 +1,9 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { getUnknownErrorMessage } from '@/utils/errors'
 
 interface MatchingState {
-  cards: any[]
-  matches: any[]
+  cards: unknown[]
+  matches: unknown[]
   isLoading: boolean
   error: string | null
 }
@@ -20,8 +21,8 @@ export const fetchDiscoveryCards = createAsyncThunk(
     try {
       // TODO: Implement actual API call
       return []
-    } catch (error: any) {
-      return rejectWithValue(error.message)
+    } catch (error: unknown) {
+      return rejectWithValue(getUnknownErrorMessage(error))
     }
   }
 )

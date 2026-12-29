@@ -12,7 +12,14 @@ const authenticateToken = (req, res, next) => {
     });
   }
 
-  jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      success: false,
+      error: { message: 'JWT_SECRET is not configured' }
+    });
+  }
+
+  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
     if (err) {
       logger.warn(`Invalid token attempt: ${err.message}`);
       return res.status(403).json({ 

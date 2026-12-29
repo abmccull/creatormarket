@@ -274,41 +274,17 @@ export const ForCreatorsPage: React.FC = () => {
 
   const testimonials = [
     {
-      quote: "I went from making $5K per sponsorship to owning equity worth $200K+ in just 18 months. The companies I partnered with have grown tremendously, and I'm getting quarterly dividends now.",
+      quote: "[PLACEHOLDER: customer testimonial not available]",
       author: {
-        name: "Jessica Park",
-        role: "Lifestyle YouTuber",
-        company: "850K subscribers"
+        name: "[PLACEHOLDER: name]",
+        role: "[PLACEHOLDER: role]",
+        company: "[PLACEHOLDER: affiliation]"
       },
       metrics: {
-        label: "Portfolio Growth",
-        value: "4,000%"
+        label: "[PLACEHOLDER: metric label]",
+        value: "[PLACEHOLDER]"
       },
       variant: 'featured' as const
-    },
-    {
-      quote: "CreatorMarket helped me transition from feast-or-famine sponsorship income to steady dividend payments. I now have equity in 7 companies and my portfolio keeps growing.",
-      author: {
-        name: "Mike Chen",
-        role: "Tech Reviewer",
-        company: "1.2M YouTube subscribers"
-      },
-      metrics: {
-        label: "Monthly Dividend Income",
-        value: "$3,200"
-      }
-    },
-    {
-      quote: "The platform made it so easy to find brands that align with my values. Since I have equity, I genuinely care about promoting these products and my audience can tell the difference.",
-      author: {
-        name: "Emma Thompson",
-        role: "Fitness Influencer",
-        company: "400K Instagram followers"
-      },
-      metrics: {
-        label: "Engagement Rate Improvement",
-        value: "45%"
-      }
     }
   ];
 

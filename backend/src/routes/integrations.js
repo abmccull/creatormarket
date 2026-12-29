@@ -14,7 +14,7 @@ const YouTubeService = require('../integrations/youtube/YouTubeService');
 const TikTokService = require('../integrations/tiktok/TikTokService');
 
 // Import middleware
-const auth = require('../middleware/auth');
+const { authenticateToken: auth } = require('../middleware/auth');
 const { body, param, validationResult } = require('express-validator');
 const logger = require('../../utils/logger');
 

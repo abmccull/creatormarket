@@ -54,6 +54,7 @@ class Settings(BaseSettings):
         env="BACKEND_SERVICE_URL"
     )
     API_KEY: Optional[str] = Field(default=None, env="ML_SERVICE_API_KEY")
+    CORS_ORIGINS: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     
     # Monitoring Configuration
     METRICS_PORT: int = Field(default=8002, env="METRICS_PORT")

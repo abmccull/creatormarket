@@ -44,7 +44,7 @@ export const seoMetadata = {
   pages: {
     home: {
       title: "Turn One-Off Sponsorships Into Long-Term Wealth | Creator Market",
-      description: "The first marketplace where creators earn equity in brands they promote. Build wealth through ownership, not just one-time payments. Join 5,000+ creators and brands.",
+      description: "A work-in-progress marketplace for creators and brands exploring equity partnerships. [PLACEHOLDER: community size is not published.]",
       keywords: "creator equity, influencer investing, brand partnerships, creator wealth, equity marketplace"
     },
     howItWorks: {

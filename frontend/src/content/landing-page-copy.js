@@ -6,7 +6,7 @@ export const landingPageCopy = {
     subheading: "The first marketplace where creators earn equity in the brands they promote. Build a portfolio of ownership, not just one-time payments.",
     ctaPrimary: "Start Building Your Portfolio",
     ctaSecondary: "Find Your Creators",
-    description: "Join 5,000+ creators and brands who are building the future of authentic partnerships through equity-based collaborations."
+    description: "[PLACEHOLDER: community size is not published.] Explore equity-based creator and brand partnerships."
   },
 
   valuePropositions: {
@@ -18,25 +18,25 @@ export const landingPageCopy = {
           title: "Own What You Promote",
           description: "Get equity stakes in growing brands instead of one-time payments. Your influence becomes ownership.",
           icon: "ownership",
-          stat: "Average equity: 0.1-2% per partnership"
+          stat: "[PLACEHOLDER: equity ranges are not published]"
         },
         {
           title: "Compound Your Influence", 
           description: "Your early support becomes valuable ownership as brands grow. One viral video could fund your retirement.",
           icon: "growth",
-          stat: "Top creators earn 10x more from equity than sponsorships"
+          stat: "[PLACEHOLDER: earnings comparisons are not published]"
         },
         {
           title: "Authentic Partnerships",
           description: "Promote products you truly believe in. No more awkward sponsored content that feels forced.",
           icon: "authentic",
-          stat: "85% higher engagement on equity partnerships"
+          stat: "[PLACEHOLDER: engagement lift is not published]"
         },
         {
           title: "Portfolio Diversification",
           description: "Build wealth across multiple brands and industries. Spread your risk while maximizing upside.",
           icon: "portfolio",
-          stat: "Average creator has 12 equity positions"
+          stat: "[PLACEHOLDER: portfolio size is not published]"
         }
       ]
     },
@@ -49,25 +49,25 @@ export const landingPageCopy = {
           title: "Aligned Advocates",
           description: "Partners with skin in the game promote harder, longer, and more authentically than paid influencers.",
           icon: "alignment",
-          stat: "3x longer partnership duration vs traditional sponsorships"
+          stat: "[PLACEHOLDER: partnership duration is not published]"
         },
         {
           title: "Lower Customer Acquisition Cost",
           description: "Pay with equity instead of burning cash. Preserve runway while accessing premium creator audiences.",
           icon: "savings", 
-          stat: "70% reduction in customer acquisition costs"
+          stat: "[PLACEHOLDER: CAC impact is not published]"
         },
         {
           title: "Long-term Relationships",
           description: "No more one-off campaigns. Build lasting partnerships that grow stronger as your brand succeeds.",
           icon: "relationships",
-          stat: "Average partnership lasts 18+ months"
+          stat: "[PLACEHOLDER: partnership length is not published]"
         },
         {
           title: "Authentic Promotion",
           description: "Creators who own equity truly believe in your product. Their authentic enthusiasm converts better.",
           icon: "conversion",
-          stat: "40% higher conversion rates vs paid ads"
+          stat: "[PLACEHOLDER: conversion impact is not published]"
         }
       ]
     }
@@ -76,23 +76,17 @@ export const landingPageCopy = {
   socialProof: {
     title: "Trusted by Leading Creators and Innovative Brands",
     stats: [
-      { number: "5,000+", label: "Active Creators" },
-      { number: "5,000+", label: "Growing Brands" },
-      { number: "$50M+", label: "Equity Allocated" },
-      { number: "500+", label: "Successful Partnerships" }
+      { number: "[PLACEHOLDER]", label: "Active Creators" },
+      { number: "[PLACEHOLDER]", label: "Growing Brands" },
+      { number: "[PLACEHOLDER]", label: "Equity Allocated" },
+      { number: "[PLACEHOLDER]", label: "Successful Partnerships" }
     ],
     testimonials: [
       {
-        quote: "I've made more from my equity in three startups than five years of traditional sponsorships combined.",
-        author: "Sarah Chen",
-        title: "YouTube Creator, 250K subscribers",
-        avatar: "/avatars/sarah.jpg"
-      },
-      {
-        quote: "Our creator partners don't just promote us—they're genuinely invested in our success. The quality of content is incredible.",
-        author: "Marcus Rodriguez",
-        title: "Co-founder, TechFlow",
-        avatar: "/avatars/marcus.jpg"
+        quote: "[PLACEHOLDER: customer testimonial not available]",
+        author: "[PLACEHOLDER: name]",
+        title: "[PLACEHOLDER: role]",
+        avatar: ""
       }
     ]
   },
@@ -128,7 +122,7 @@ export const landingPageCopy = {
       },
       {
         title: "Secure & Compliant",
-        description: "Bank-level security with GDPR/CCPA compliance and SOC 2 readiness built from day one.",
+        description: "[PLACEHOLDER: security and compliance claims are not published.]",
         icon: "shield"
       }
     ]
@@ -136,7 +130,7 @@ export const landingPageCopy = {
 
   cta: {
     title: "Ready to Build Your Equity Portfolio?",
-    subtitle: "Join thousands of creators and brands who are redefining partnerships through ownership.",
+    subtitle: "[PLACEHOLDER: community size is not published.] Start a creator or brand profile.",
     ctaPrimary: "Get Started Free",
     ctaSecondary: "Book a Demo",
     note: "No credit card required. Set up your profile in under 5 minutes."

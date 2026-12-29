@@ -1,32 +1,37 @@
-import { createClient } from '@supabase/supabase-js'
-import type { Database } from '@types/supabase'
+import { createClient, type Session } from '@supabase/supabase-js'
+import type { Database } from '@models/supabase'
 
 // Supabase configuration
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables')
+  if (import.meta.env.PROD) {
+    throw new Error('Missing Supabase environment variables')
+  }
+  console.warn('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. Auth calls will fail until they are set.')
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
-    flowType: 'pkce',
-  },
-})
+export const supabase = createClient<Database>(
+  supabaseUrl || 'http://localhost:54321',
+  supabaseAnonKey || 'dev-placeholder-anon-key',
+  {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+      flowType: 'pkce',
+    },
+  }
+)
 
 // Auth helper functions
 export const authService = {
-  signUp: async (email: string, password: string, metadata?: Record<string, any>) => {
+  signUp: async (email: string, password: string, metadata?: Record<string, unknown>) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: metadata,
-      },
+      ...(metadata ? { options: { data: metadata } } : {}),
     })
     return { data, error }
   },
@@ -98,14 +103,14 @@ export const authService = {
     return { data, error }
   },
 
-  onAuthStateChange: (callback: (event: string, session: any) => void) => {
+  onAuthStateChange: (callback: (event: string, session: Session | null) => void) => {
     return supabase.auth.onAuthStateChange(callback)
   },
 }
 
 // Real-time subscriptions
 export const realtimeService = {
-  subscribeToMessages: (threadId: string, callback: (payload: any) => void) => {
+  subscribeToMessages: (threadId: string, callback: (payload: unknown) => void) => {
     return supabase
       .channel(`messages:${threadId}`)
       .on(
@@ -131,7 +136,7 @@ export const realtimeService = {
       .subscribe()
   },
 
-  subscribeToMatches: (userId: string, callback: (payload: any) => void) => {
+  subscribeToMatches: (userId: string, callback: (payload: unknown) => void) => {
     return supabase
       .channel(`matches:${userId}`)
       .on(
@@ -177,16 +182,16 @@ export const realtimeService = {
       .subscribe()
   },
 
-  subscribeToUserPresence: (userId: string, callback: (payload: any) => void) => {
+  subscribeToUserPresence: (userId: string, callback: (payload: unknown) => void) => {
     return supabase
       .channel(`presence:${userId}`)
-      .on('presence', { event: 'sync' }, callback)
-      .on('presence', { event: 'join' }, callback)
-      .on('presence', { event: 'leave' }, callback)
+      .on('presence', { event: 'sync' } as never, callback)
+      .on('presence', { event: 'join' } as never, callback)
+      .on('presence', { event: 'leave' } as never, callback)
       .subscribe()
   },
 
-  unsubscribe: (subscription: any) => {
+  unsubscribe: (subscription: Parameters<typeof supabase.removeChannel>[0]) => {
     return supabase.removeChannel(subscription)
   },
 }
@@ -198,7 +203,7 @@ export const fileService = {
     const fileName = `${userId}-${Date.now()}.${fileExt}`
     const filePath = `avatars/${fileName}`
 
-    const { data, error } = await supabase.storage.from('avatars').upload(filePath, file, {
+    const { error } = await supabase.storage.from('avatars').upload(filePath, file, {
       cacheControl: '3600',
       upsert: false,
     })
@@ -219,7 +224,7 @@ export const fileService = {
     const fileName = `${brandId}-${Date.now()}.${fileExt}`
     const filePath = `logos/${fileName}`
 
-    const { data, error } = await supabase.storage.from('logos').upload(filePath, file, {
+    const { error } = await supabase.storage.from('logos').upload(filePath, file, {
       cacheControl: '3600',
       upsert: false,
     })
@@ -240,7 +245,7 @@ export const fileService = {
     const fileName = `${agreementId}-${Date.now()}.${fileExt}`
     const filePath = `documents/${fileName}`
 
-    const { data, error } = await supabase.storage.from('documents').upload(filePath, file, {
+    const { error } = await supabase.storage.from('documents').upload(filePath, file, {
       cacheControl: '3600',
       upsert: false,
     })

@@ -8,7 +8,7 @@ import { toast } from 'react-toastify'
 
 import { useAppDispatch, useAppSelector } from '@store/index'
 import { loginUser, signInWithGoogle, signInWithLinkedIn } from '@store/slices/authSlice'
-import type { LoginForm } from '@types/index'
+import type { LoginForm } from '@models/index'
 
 const schema = yup.object({
   email: yup.string().email('Invalid email').required('Email is required'),
@@ -176,6 +176,9 @@ export default function LoginPage() {
             placeholder="Enter your password"
             autoComplete="current-password"
           />
+          <button type="button" onClick={() => setShowPassword(current => !current)}>
+            {showPassword ? 'Hide password' : 'Show password'}
+          </button>
           {errors.password && <ErrorText>{errors.password.message}</ErrorText>}
         </FormGroup>
 
@@ -202,7 +205,7 @@ export default function LoginPage() {
       </LinkText>
 
       <LinkText>
-        Don't have an account? <Link to="/auth/signup">Sign up</Link>
+        Don&apos;t have an account? <Link to="/auth/signup">Sign up</Link>
       </LinkText>
     </div>
   )

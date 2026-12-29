@@ -51,6 +51,10 @@ function App() {
 
       <AuthStateListener />
 
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <main id="main-content">
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<PublicRoutes />} />
@@ -58,6 +62,9 @@ function App() {
         <Route path="/features" element={<PublicRoutes />} />
         <Route path="/pricing" element={<PublicRoutes />} />
         <Route path="/contact" element={<PublicRoutes />} />
+        <Route path="/how-it-works" element={<PublicRoutes />} />
+        <Route path="/for-creators" element={<PublicRoutes />} />
+        <Route path="/for-brands" element={<PublicRoutes />} />
 
         {/* Auth Routes */}
         <Route
@@ -87,6 +94,7 @@ function App() {
           }
         />
       </Routes>
+      </main>
     </AuthProvider>
   )
 }

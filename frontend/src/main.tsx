@@ -8,7 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import App from './App';
 import { store, persistor } from './store';
-import GlobalStyles from './theme/GlobalStyles';
+import { GlobalStyles } from './theme/GlobalStyles';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

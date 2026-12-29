@@ -65,7 +65,7 @@ const NavItem = styled(Link)<{ isActive: boolean }>`
   }
 `
 
-const Main = styled.main`
+const Main = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -189,8 +189,8 @@ export function MainLayout({ children }: MainLayoutProps) {
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: '500' }}>
                 {userType === 'creator'
-                  ? (profile as any)?.display_name
-                  : (profile as any)?.company_name}
+                  ? (profile && 'displayName' in profile ? profile.displayName : 'Creator')
+                  : (profile && 'companyName' in profile ? profile.companyName : 'Brand')}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 {userType === 'creator' ? 'Creator' : 'Brand'}
