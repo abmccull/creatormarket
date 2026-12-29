@@ -142,7 +142,7 @@ npm run build
 
 ```bash
 cd ml-service
-pytest tests/test_schemas.py -q
+python -m pytest tests/test_schemas.py -q
 ```
 
 ## Current API surface
