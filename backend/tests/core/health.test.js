@@ -4,6 +4,7 @@ process.env.SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || 'test-ser
 
 const request = require('supertest');
 const app = require('../../src/server');
+const compatibilityApp = require('../../server');
 
 describe('GET /health', () => {
   test('returns a healthy status payload', async () => {
@@ -19,5 +20,10 @@ describe('GET /health', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.name).toMatch(/Creator Market API/);
+  });
+
+  test('compatibility entry point exports the same app and a start function', () => {
+    expect(compatibilityApp).toBe(app);
+    expect(typeof compatibilityApp.startServer).toBe('function');
   });
 });

@@ -29,7 +29,7 @@ export function ProtectedRoutes() {
         }
       >
         <Routes>
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="onboarding" element={<OnboardingPage />} />
           <Route path="*" element={<Navigate to="/onboarding" replace />} />
         </Routes>
       </Suspense>
@@ -45,17 +45,17 @@ export function ProtectedRoutes() {
       }
     >
       <Routes>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/discovery" element={<DiscoveryPage />} />
-        <Route path="/matches" element={<MatchesPage />} />
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/chat/:threadId" element={<ChatThreadPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/:userId" element={<ProfilePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/agreements" element={<AgreementsPage />} />
-        <Route path="/agreements/:agreementId" element={<AgreementDetailsPage />} />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="discovery" element={<DiscoveryPage />} />
+        <Route path="matches" element={<MatchesPage />} />
+        <Route path="chat" element={<ChatPage />} />
+        <Route path="chat/:threadId" element={<ChatThreadPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="profile/:userId" element={<ProfilePage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="agreements" element={<AgreementsPage />} />
+        <Route path="agreements/:agreementId" element={<AgreementDetailsPage />} />
+        <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

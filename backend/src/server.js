@@ -88,7 +88,7 @@ app.use(errorHandler);
 // Start server only when executed directly so tests can import the app.
 const PORT = config.server.port;
 
-if (require.main === module) {
+function startServer() {
   const server = app.listen(PORT, () => {
     console.log(`\nCreator Market API Server`);
     console.log(`Environment: ${config.server.env}`);
@@ -131,6 +131,13 @@ if (require.main === module) {
     console.error('Unhandled Rejection at:', promise, 'reason:', reason);
     process.exit(1);
   });
+
+  return server;
 }
 
+if (require.main === module) {
+  startServer();
+}
+
+app.startServer = startServer;
 module.exports = app;

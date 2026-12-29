@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const roots = ['src', 'scripts', 'middleware', 'routes', 'controllers', 'utils'];
-const files = [];
+const files = [path.join(__dirname, '..', 'server.js')];
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return;

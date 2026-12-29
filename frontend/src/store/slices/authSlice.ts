@@ -152,6 +152,9 @@ export const getCurrentUser = createAsyncThunk(
       const { user, error } = await authService.getCurrentUser()
 
       if (error) {
+        if (/session missing/i.test(error.message)) {
+          return null
+        }
         return rejectWithValue(error.message)
       }
 
@@ -371,6 +374,7 @@ const authSlice = createSlice({
       })
       .addCase(getCurrentUser.fulfilled, (state, action) => {
         state.isLoading = false
+        state.error = null
         if (action.payload) {
           state.user = action.payload.user
           state.profile = action.payload.profile

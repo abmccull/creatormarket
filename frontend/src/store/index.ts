@@ -24,7 +24,7 @@ const storage = {
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth'], // Only persist auth state
+  whitelist: [], // Auth is persisted by the nested auth reducer, which omits error and loading
   blacklist: ['matching', 'chat'], // Don't persist matching and chat (real-time data)
 }
 

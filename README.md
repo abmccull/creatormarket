@@ -18,7 +18,7 @@ creatormarket/
 
 The frontend is a **web** app. Ignore leftover React Native screens under `frontend/src/screens` unless you are deliberately cleaning them up.
 
-The backend has more than one Express file. Use `backend/src/server.js`. `backend/server.js` re-exports that app. Do not use `backend/app.js` or `backend/dev-server.js` for new work.
+The backend has more than one Express file. Use `backend/src/server.js`. `backend/server.js` re-exports that app and starts it when run directly. Do not use `backend/app.js` or `backend/dev-server.js` for new work.
 
 ## Prerequisites
 
