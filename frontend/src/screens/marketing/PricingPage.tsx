@@ -288,7 +288,7 @@ export const PricingPage: React.FC = () => {
     },
     {
       name: 'Pro',
-      price: billingPeriod === 'monthly' ? 99 : 79,
+      price: '[PLACEHOLDER]',
       description: 'Ideal for serious creators and growing brands',
       features: [
         { text: 'Unlimited partnerships', available: true },
@@ -382,7 +382,7 @@ export const PricingPage: React.FC = () => {
     },
     {
       question: "Do you offer annual discounts?",
-      answer: "Yes! Annual plans save you 20% compared to monthly billing. For example, Pro is $79/month when billed annually instead of $99/month."
+      answer: "[PLACEHOLDER: annual discount terms are not published.]"
     },
     {
       question: "What payment methods do you accept?",

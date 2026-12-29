@@ -7,12 +7,17 @@ import type {
   Agreement,
   SocialConnection,
   AudienceMetrics,
-} from '@types/index'
+} from '@models/index'
+
+// Service payloads do not yet match the generated Database insert types.
+const db = supabase as unknown as {
+  from: (table: string) => ReturnType<typeof supabase.from>
+}
 
 // Creator profile functions
 export const creatorService = {
   create: async (profile: Omit<CreatorProfile, 'id' | 'created_at' | 'updated_at'>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('creator_profiles')
       .insert([profile])
       .select()
@@ -23,7 +28,7 @@ export const creatorService = {
   },
 
   update: async (id: string, updates: Partial<CreatorProfile>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('creator_profiles')
       .update(updates)
       .eq('id', id)
@@ -35,7 +40,7 @@ export const creatorService = {
   },
 
   getById: async (id: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('creator_profiles')
       .select('*')
       .eq('id', id)
@@ -46,7 +51,7 @@ export const creatorService = {
   },
 
   getByUserId: async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('creator_profiles')
       .select('*')
       .eq('user_id', userId)
@@ -65,7 +70,7 @@ export const creatorService = {
     limit?: number
     offset?: number
   }) => {
-    let query = supabase.from('creator_profiles').select('*')
+    let query = db.from('creator_profiles').select('*')
 
     if (filters.niches?.length) {
       query = query.overlaps('niches', filters.niches)
@@ -98,7 +103,7 @@ export const creatorService = {
   },
 
   getDiscoveryCards: async (userId: string, excludeIds: string[] = []) => {
-    let query = supabase
+    let query = db
       .from('creator_profiles')
       .select('*')
       .neq('user_id', userId)
@@ -118,7 +123,7 @@ export const creatorService = {
 // Brand profile functions
 export const brandService = {
   create: async (profile: Omit<BrandProfile, 'id' | 'created_at' | 'updated_at'>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('brand_profiles')
       .insert([profile])
       .select()
@@ -129,7 +134,7 @@ export const brandService = {
   },
 
   update: async (id: string, updates: Partial<BrandProfile>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('brand_profiles')
       .update(updates)
       .eq('id', id)
@@ -141,7 +146,7 @@ export const brandService = {
   },
 
   getById: async (id: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('brand_profiles')
       .select('*')
       .eq('id', id)
@@ -152,7 +157,7 @@ export const brandService = {
   },
 
   getByUserId: async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('brand_profiles')
       .select('*')
       .eq('user_id', userId)
@@ -170,7 +175,7 @@ export const brandService = {
     limit?: number
     offset?: number
   }) => {
-    let query = supabase.from('brand_profiles').select('*')
+    let query = db.from('brand_profiles').select('*')
 
     if (filters.industries?.length) {
       query = query.overlaps('industries', filters.industries)
@@ -201,7 +206,7 @@ export const brandService = {
   },
 
   getDiscoveryCards: async (userId: string, excludeIds: string[] = []) => {
-    let query = supabase
+    let query = db
       .from('brand_profiles')
       .select('*')
       .neq('user_id', userId)
@@ -221,14 +226,14 @@ export const brandService = {
 // Match functions
 export const matchService = {
   create: async (match: Omit<Match, 'id' | 'created_at' | 'updated_at'>) => {
-    const { data, error } = await supabase.from('matches').insert([match]).select().single()
+    const { data, error } = await db.from('matches').insert([match]).select().single()
 
     if (error) throw error
     return data
   },
 
   getByUserId: async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('matches')
       .select(
         `
@@ -245,7 +250,7 @@ export const matchService = {
   },
 
   updateStatus: async (id: string, status: Match['status']) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('matches')
       .update({ status })
       .eq('id', id)
@@ -257,7 +262,7 @@ export const matchService = {
   },
 
   checkExistingMatch: async (creatorId: string, brandId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('matches')
       .select('*')
       .eq('creator_id', creatorId)
@@ -272,14 +277,14 @@ export const matchService = {
 // Message functions
 export const messageService = {
   create: async (message: Omit<Message, 'id' | 'created_at'>) => {
-    const { data, error } = await supabase.from('messages').insert([message]).select().single()
+    const { data, error } = await db.from('messages').insert([message]).select().single()
 
     if (error) throw error
     return data
   },
 
   getByThreadId: async (threadId: string, limit = 50, offset = 0) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('messages')
       .select('*')
       .eq('thread_id', threadId)
@@ -291,7 +296,7 @@ export const messageService = {
   },
 
   markAsRead: async (messageIds: string[]) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('messages')
       .update({ is_read: true })
       .in('id', messageIds)
@@ -302,7 +307,7 @@ export const messageService = {
   },
 
   getUnreadCount: async (userId: string) => {
-    const { count, error } = await supabase
+    const { count, error } = await db
       .from('messages')
       .select('*', { count: 'exact', head: true })
       .neq('sender_id', userId)
@@ -316,7 +321,7 @@ export const messageService = {
 // Agreement functions
 export const agreementService = {
   create: async (agreement: Omit<Agreement, 'id' | 'created_at' | 'updated_at'>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('agreements')
       .insert([agreement])
       .select()
@@ -327,7 +332,7 @@ export const agreementService = {
   },
 
   update: async (id: string, updates: Partial<Agreement>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('agreements')
       .update(updates)
       .eq('id', id)
@@ -339,7 +344,7 @@ export const agreementService = {
   },
 
   getById: async (id: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('agreements')
       .select(
         `
@@ -356,7 +361,7 @@ export const agreementService = {
   },
 
   getByUserId: async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('agreements')
       .select(
         `
@@ -373,7 +378,7 @@ export const agreementService = {
   },
 
   updateStatus: async (id: string, status: Agreement['status']) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('agreements')
       .update({ status })
       .eq('id', id)
@@ -388,7 +393,7 @@ export const agreementService = {
 // Social connection functions
 export const socialService = {
   connect: async (connection: Omit<SocialConnection, 'id' | 'created_at' | 'updated_at'>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('social_connections')
       .insert([connection])
       .select()
@@ -399,7 +404,7 @@ export const socialService = {
   },
 
   getByUserId: async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('social_connections')
       .select('*')
       .eq('user_id', userId)
@@ -409,7 +414,7 @@ export const socialService = {
   },
 
   update: async (id: string, updates: Partial<SocialConnection>) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('social_connections')
       .update(updates)
       .eq('id', id)
@@ -421,7 +426,7 @@ export const socialService = {
   },
 
   disconnect: async (id: string) => {
-    const { error } = await supabase.from('social_connections').delete().eq('id', id)
+    const { error } = await db.from('social_connections').delete().eq('id', id)
 
     if (error) throw error
   },
@@ -430,7 +435,7 @@ export const socialService = {
 // Analytics functions
 export const analyticsService = {
   getAudienceMetrics: async (creatorId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('audience_metrics')
       .select('*')
       .eq('creator_id', creatorId)
@@ -446,7 +451,7 @@ export const analyticsService = {
     creatorId: string,
     metrics: Omit<AudienceMetrics, 'id' | 'creator_id' | 'created_at'>
   ) => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('audience_metrics')
       .upsert([{ creator_id: creatorId, ...metrics }])
       .select()
@@ -458,20 +463,20 @@ export const analyticsService = {
 
   getDashboardStats: async (userId: string) => {
     // Get matches count
-    const { count: matchesCount } = await supabase
+    const { count: matchesCount } = await db
       .from('matches')
       .select('*', { count: 'exact', head: true })
       .or(`creator_id.eq.${userId},brand_id.eq.${userId}`)
       .eq('status', 'matched')
 
     // Get agreements count
-    const { count: agreementsCount } = await supabase
+    const { count: agreementsCount } = await db
       .from('agreements')
       .select('*', { count: 'exact', head: true })
       .or(`creator_id.eq.${userId},brand_id.eq.${userId}`)
 
     // Get unread messages count
-    const { count: unreadMessages } = await supabase
+    const { count: unreadMessages } = await db
       .from('messages')
       .select('*', { count: 'exact', head: true })
       .neq('sender_id', userId)

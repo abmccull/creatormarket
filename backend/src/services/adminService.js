@@ -117,10 +117,10 @@ class AdminService {
     // Average match score
     const { data: scores } = await supabaseAdmin
       .from('matches')
-      .select('score');
+      .select('match_score');
 
     const averageScore = scores?.length > 0 
-      ? scores.reduce((sum, match) => sum + (match.score || 0), 0) / scores.length 
+      ? scores.reduce((sum, match) => sum + (match.match_score || 0), 0) / scores.length 
       : 0;
 
     const successRate = totalMatches?.length > 0 
@@ -217,7 +217,7 @@ class AdminService {
         email,
         role,
         created_at,
-        creators(bio, follower_count, engagement_rate),
+        creators(bio, total_followers, avg_engagement_rate),
         brands(company_name, industry)
       `)
       .order('created_at', { ascending: false })
@@ -382,21 +382,20 @@ class AdminService {
   async calculateMatchQuality() {
     const { data: matches } = await supabaseAdmin
       .from('matches')
-      .select('score, status');
+      .select('match_score, status');
 
     if (!matches || matches.length === 0) return 0;
 
     const acceptedMatches = matches.filter(m => m.status === 'accepted');
     const averageAcceptedScore = acceptedMatches.length > 0
-      ? acceptedMatches.reduce((sum, m) => sum + (m.score || 0), 0) / acceptedMatches.length
+      ? acceptedMatches.reduce((sum, m) => sum + (m.match_score || 0), 0) / acceptedMatches.length
       : 0;
 
-    return Math.round(averageAcceptedScore * 100);
+    return Math.round(averageAcceptedScore);
   }
 
   async getSystemUptime() {
-    // In production, this would check actual system uptime
-    return 99.9;
+    return process.uptime();
   }
 
   async getApiResponseTime() {

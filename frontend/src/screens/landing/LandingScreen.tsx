@@ -309,7 +309,7 @@ export const LandingScreen: React.FC = () => {
           </StatCard>
           
           <StatCard>
-            <StatNumber>95%</StatNumber>
+            <StatNumber>[PLACEHOLDER]</StatNumber>
             <StatLabel>Success Rate</StatLabel>
           </StatCard>
         </StatsGrid>
@@ -322,11 +322,10 @@ export const LandingScreen: React.FC = () => {
         
         <TestimonialCard>
           <TestimonialQuote>
-            "Creator Market transformed my business model. Instead of chasing monthly 
-            sponsorships, I now own equity in 5 amazing companies I genuinely love."
+            "[PLACEHOLDER: customer testimonial not available]"
           </TestimonialQuote>
-          <TestimonialAuthor>Sarah Chen</TestimonialAuthor>
-          <TestimonialRole>Lifestyle Creator, 2.3M Followers</TestimonialRole>
+          <TestimonialAuthor>[PLACEHOLDER: name]</TestimonialAuthor>
+          <TestimonialRole>[PLACEHOLDER: role]</TestimonialRole>
         </TestimonialCard>
       </TestimonialsSection>
     </LandingContainer>

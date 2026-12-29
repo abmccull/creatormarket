@@ -1,10 +1,10 @@
-import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { toast } from 'react-toastify'
 import { supabase } from './supabase'
 
 // Create axios instance
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  baseURL: `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/v1`,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -87,7 +87,7 @@ api.interceptors.response.use(
 // Helper function to extract error messages
 function getErrorMessage(error: AxiosError): string {
   if (error.response?.data) {
-    const data = error.response.data as any
+    const data = error.response.data as { message?: string; error?: string }
     return data.message || data.error || 'An error occurred'
   }
 
@@ -104,7 +104,7 @@ export const retryRequest = async <T>(
   maxRetries = 3,
   delay = 1000
 ): Promise<T> => {
-  let lastError: Error
+  let lastError: Error | undefined
 
   for (let i = 0; i < maxRetries; i++) {
     try {
@@ -127,17 +127,17 @@ export const retryRequest = async <T>(
     }
   }
 
-  throw lastError
+  throw lastError ?? new Error('Request failed')
 }
 
 // API client with common methods
 export const apiClient = {
   // Generic CRUD operations
-  get: <T>(url: string, config?: any) => api.get<T>(url, config),
-  post: <T>(url: string, data?: any, config?: any) => api.post<T>(url, data, config),
-  put: <T>(url: string, data?: any, config?: any) => api.put<T>(url, data, config),
-  patch: <T>(url: string, data?: any, config?: any) => api.patch<T>(url, data, config),
-  delete: <T>(url: string, config?: any) => api.delete<T>(url, config),
+  get: <T>(url: string, config?: AxiosRequestConfig) => api.get<T>(url, config),
+  post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => api.post<T>(url, data, config),
+  put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => api.put<T>(url, data, config),
+  patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) => api.patch<T>(url, data, config),
+  delete: <T>(url: string, config?: AxiosRequestConfig) => api.delete<T>(url, config),
 
   // Upload with progress
   upload: <T>(url: string, formData: FormData, onProgress?: (progress: number) => void) => {

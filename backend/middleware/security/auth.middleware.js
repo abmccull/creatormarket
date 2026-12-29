@@ -451,7 +451,7 @@ class AuthMiddleware {
   static async get2FASecret(userId) {
     // This would fetch from database
     // For demonstration, return a placeholder
-    return 'USER_2FA_SECRET';
+    return null;
   }
 
   /**
@@ -460,12 +460,14 @@ class AuthMiddleware {
   static async verifyApiKey(apiKey) {
     // This would check database
     // For demonstration, return mock data
-    if (apiKey === 'test-api-key') {
+    if (!apiKey || !process.env.API_KEY) {
+      return null;
+    }
+    if (apiKey === process.env.API_KEY) {
       return {
-        id: 'key-id',
-        name: 'Test API Key',
-        permissions: ['*'],
-        secret: 'api-secret'
+        id: 'configured-key',
+        name: 'Configured API Key',
+        permissions: ['read'],
       };
     }
     return null;

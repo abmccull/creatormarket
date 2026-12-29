@@ -37,27 +37,14 @@ export interface BrandProfile {
 }
 
 export interface SocialConnection {
+  id?: string;
   platform: 'youtube' | 'tiktok' | 'instagram' | 'twitter' | 'twitch';
   username: string;
   followers: number;
   isConnected: boolean;
   lastSync?: string;
-}
-
-export interface AudienceMetrics {
-  totalFollowers: number;
-  avgEngagementRate: number;
-  demographics: {
-    ageGroups: Record<string, number>;
-    genders: Record<string, number>;
-    locations: Record<string, number>;
-  };
-  contentPerformance: {
-    avgViews: number;
-    avgLikes: number;
-    avgComments: number;
-    avgShares: number;
-  };
+  created_at?: string;
+  updated_at?: string;
 }
 
 // Matching Types
@@ -89,14 +76,43 @@ export interface ChatThread {
   updatedAt: string;
 }
 
+export interface Agreement {
+  id: string;
+  match_id?: string;
+  status: 'draft' | 'pending_signatures' | 'signed' | 'cancelled' | 'expired';
+  terms?: Record<string, unknown>;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AudienceMetrics {
+  id: string;
+  creator_id: string;
+  totalFollowers: number;
+  avgEngagementRate: number;
+  demographics: {
+    ageGroups: Record<string, number>;
+    genders: Record<string, number>;
+    locations: Record<string, number>;
+  };
+  contentPerformance: {
+    avgViews: number;
+    avgLikes: number;
+    avgComments: number;
+    avgShares: number;
+  };
+  created_at?: string;
+}
+
 export interface Message {
   id: string;
   threadId: string;
   senderId: string;
   content: string;
   type: 'text' | 'proposal' | 'agreement';
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   createdAt: string;
+  created_at?: string;
 }
 
 export interface EquityProposal {
@@ -184,7 +200,8 @@ export interface SignupForm {
   password: string;
   confirmPassword: string;
   userType: 'creator' | 'brand';
-  agreeToTerms: boolean;
+  agreeToTerms?: boolean;
+  termsAccepted?: boolean;
 }
 
 export interface CreatorOnboardingForm {
@@ -207,13 +224,13 @@ export interface BrandOnboardingForm {
 }
 
 // API Response Types
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data: T;
   message?: string;
   success: boolean;
 }
 
-export interface PaginatedResponse<T = any> {
+export interface PaginatedResponse<T = unknown> {
   data: T[];
   pagination: {
     page: number;
@@ -227,7 +244,7 @@ export interface PaginatedResponse<T = any> {
 export interface ApiError {
   code: string;
   message: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
 }
 
 // Redux Store Types

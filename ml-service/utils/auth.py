@@ -17,9 +17,9 @@ async def verify_api_key(credentials: HTTPAuthorizationCredentials = None) -> st
     """
     Verify API key authentication
     """
-    # In development mode, allow requests without API key
-    if settings.DEBUG and not credentials:
-        logger.debug("API key verification bypassed in debug mode")
+    # Allow unauthenticated access only when DEBUG is on and no API key is configured.
+    if settings.DEBUG and not settings.API_KEY and not credentials:
+        logger.debug("API key verification bypassed in debug mode because no API key is configured")
         return "debug_key"
     
     if not credentials:

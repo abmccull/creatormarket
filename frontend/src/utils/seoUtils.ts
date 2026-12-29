@@ -11,7 +11,7 @@ export interface PageMeta {
   canonical?: string;
   ogImage?: string;
   twitterImage?: string;
-  schema?: Record<string, any>;
+  schema?: Record<string, unknown>;
 }
 
 // Default meta tags for different page types
@@ -122,7 +122,7 @@ const updateCanonicalUrl = (url: string): void => {
 };
 
 // Add structured data to page
-export const addStructuredData = (schema: Record<string, any>): void => {
+export const addStructuredData = (schema: Record<string, unknown>): void => {
   // Remove existing structured data
   const existing = document.querySelector('script[type="application/ld+json"][data-page-schema]');
   if (existing) {
@@ -138,7 +138,15 @@ export const addStructuredData = (schema: Record<string, any>): void => {
 };
 
 // Generate structured data for different page types
-export const generatePageSchema = (pageType: string, data?: any): Record<string, any> => {
+function readSchemaField(data: unknown, key: string): string | undefined {
+  if (!data || typeof data !== 'object') {
+    return undefined
+  }
+  const value = (data as Record<string, unknown>)[key]
+  return typeof value === 'string' ? value : undefined
+}
+
+export const generatePageSchema = (pageType: string, data?: unknown): Record<string, unknown> => {
   const baseUrl = 'https://creatormarket.io';
   
   switch (pageType) {
@@ -177,8 +185,8 @@ export const generatePageSchema = (pageType: string, data?: any): Record<string,
       return {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": data?.title || "Creator Equity Guide",
-        "description": data?.description || "Learn about creator equity partnerships",
+        "headline": readSchemaField(data, 'title') || "Creator Equity Guide",
+        "description": readSchemaField(data, 'description') || "Learn about creator equity partnerships",
         "author": {
           "@type": "Organization",
           "name": "Creator Market"
@@ -191,17 +199,17 @@ export const generatePageSchema = (pageType: string, data?: any): Record<string,
             "url": `${baseUrl}/assets/images/logo.png`
           }
         },
-        "datePublished": data?.publishDate || new Date().toISOString(),
-        "dateModified": data?.modifiedDate || new Date().toISOString()
+        "datePublished": readSchemaField(data, 'publishDate') || new Date().toISOString(),
+        "dateModified": readSchemaField(data, 'modifiedDate') || new Date().toISOString()
       };
 
     default:
       return {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": data?.title || "Creator Market",
-        "description": data?.description || "Creator-Brand Equity Partnership Marketplace",
-        "url": data?.url || baseUrl
+        "name": readSchemaField(data, 'title') || "Creator Market",
+        "description": readSchemaField(data, 'description') || "Creator-Brand Equity Partnership Marketplace",
+        "url": readSchemaField(data, 'url') || baseUrl
       };
   }
 };
@@ -263,8 +271,9 @@ export const initializeGA4 = (measurementId: string): void => {
 
 // Track page views
 export const trackPageView = (path: string, title?: string): void => {
-  if (typeof window !== 'undefined' && (window as any).gtag) {
-    (window as any).gtag('config', process.env.REACT_APP_GA_MEASUREMENT_ID, {
+  const gtag = typeof window !== 'undefined' ? (window as Window & { gtag?: (...args: unknown[]) => void }).gtag : undefined
+  if (gtag) {
+    gtag('config', import.meta.env.VITE_GA_MEASUREMENT_ID, {
       page_path: path,
       page_title: title || document.title,
       page_location: window.location.href
@@ -274,8 +283,9 @@ export const trackPageView = (path: string, title?: string): void => {
 
 // Track custom events
 export const trackEvent = (action: string, category: string, label?: string, value?: number): void => {
-  if (typeof window !== 'undefined' && (window as any).gtag) {
-    (window as any).gtag('event', action, {
+  const gtag = typeof window !== 'undefined' ? (window as Window & { gtag?: (...args: unknown[]) => void }).gtag : undefined
+  if (gtag) {
+    gtag('event', action, {
       event_category: category,
       event_label: label,
       value: value

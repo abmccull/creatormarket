@@ -1,321 +1,211 @@
-# Creator-Brand Equity Partnership Marketplace
+# CreatorMarket
 
-A sophisticated platform connecting content creators with brands for equity-based partnerships, built with enterprise-grade security and scalability.
+CreatorMarket is a work-in-progress marketplace for creators and brands exploring equity partnerships. This repository is a development scaffold: public pages, auth screens, an Express API, SQL schema files, and an ML scoring service. It is not a certified production service, and it does not publish prices, customer results, or compliance attestations.
 
-## Overview
+If you are new to the repo, start here. Older files such as `PROJECT_SUMMARY.md`, `ARCHITECTURE.md`, and `DEPLOYMENT_GUIDE.md` describe an intended future system and include claims that the current code does not support.
 
-The Creator-Brand Equity Partnership Marketplace is a **web application** that revolutionizes how creators and brands collaborate by facilitating equity-based partnerships. Our responsive web platform uses AI-powered matching algorithms to connect compatible partners, streamlines negotiation processes, and ensures secure agreement management.
-
-### Key Features
-
-- **AI-Powered Matching**: Advanced ML algorithms match creators with brands based on audience demographics, content alignment, and partnership goals
-- **Equity Partnership Management**: Comprehensive tools for negotiating and managing equity-based partnerships
-- **Secure Agreement Handling**: SOC 2 compliant infrastructure with end-to-end encryption for sensitive documents
-- **Real-time Analytics**: Track partnership performance, engagement metrics, and ROI
-- **Responsive Web Application**: Mobile-first design that works perfectly on all devices and browsers
-
-## Quick Start
-
-### Prerequisites
-
-- Node.js >= 20.2.1
-- PostgreSQL 15+ (or Supabase account)
-- Redis 7+
-- Python 3.9+ (for ML service)
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/your-org/creatormarket.git
-cd creatormarket
-```
-
-2. **Install dependencies**
-```bash
-# Backend
-cd backend
-npm install
-
-# Frontend (React Native)
-cd ../frontend
-npm install
-
-# ML Service
-cd ../ml-service
-pip install -r requirements.txt
-```
-
-3. **Set up environment variables**
-```bash
-# Copy example environment files
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-cp ml-service/.env.example ml-service/.env
-
-# Edit the .env files with your configuration
-```
-
-4. **Initialize the database**
-```bash
-# Run migrations
-cd backend
-npm run db:migrate
-
-# Seed sample data (development only)
-npm run db:seed
-```
-
-### Running the Application
-
-1. **Start PostgreSQL and Redis**
-```bash
-# Make sure PostgreSQL is running on port 5432
-# Make sure Redis is running on port 6379
-```
-
-2. **Start Backend API**
-```bash
-cd backend
-npm run dev
-```
-
-3. **Start ML Service**
-```bash
-cd ml-service
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-4. **Start Frontend (Web Application)**
-```bash
-cd frontend
-npm run dev
-# Open http://localhost:3002 in your browser
-```
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         Load Balancer                           │
-└─────────────────────────────────────────────────────────────────┘
-                                │
-        ┌───────────────────────┼───────────────────────┐
-        │                       │                       │
-┌───────▼───────┐     ┌────────▼────────┐    ┌────────▼────────┐
-│   Frontend    │     │   Backend API   │    │   ML Service    │
-│  (React Native)│     │   (Express.js)  │    │   (FastAPI)     │
-└───────────────┘     └─────────────────┘    └─────────────────┘
-                              │                        │
-                    ┌─────────┼─────────┐             │
-                    │                   │             │
-            ┌───────▼───────┐   ┌──────▼──────┐      │
-            │  PostgreSQL   │   │    Redis    │      │
-            │   (Supabase)  │   │   (Cache)   │◄─────┘
-            └───────────────┘   └─────────────┘
-```
-
-## API Documentation
-
-### Authentication Endpoints
-
-- `POST /api/auth/signup` - Register new user
-- `POST /api/auth/login` - User login
-- `POST /api/auth/logout` - User logout
-- `POST /api/auth/refresh` - Refresh JWT token
-- `POST /api/auth/forgot-password` - Request password reset
-- `POST /api/auth/reset-password` - Reset password
-- `POST /api/auth/verify-email` - Verify email address
-
-### User Management
-
-- `GET /api/user/profile` - Get user profile
-- `PUT /api/user/profile` - Update user profile
-- `POST /api/user/preferences` - Set user preferences
-- `DELETE /api/user/account` - Delete user account (GDPR)
-
-### Matching System
-
-- `GET /api/matches` - Get match recommendations
-- `POST /api/matches/:id/accept` - Accept match
-- `POST /api/matches/:id/reject` - Reject match
-- `GET /api/matches/history` - Get match history
-
-### Agreements
-
-- `POST /api/agreements` - Create new agreement
-- `GET /api/agreements/:id` - Get agreement details
-- `PUT /api/agreements/:id` - Update agreement
-- `POST /api/agreements/:id/sign` - Sign agreement
-- `GET /api/agreements/templates` - Get agreement templates
-
-### ML Service Endpoints
-
-- `POST /api/v1/match/score` - Calculate match score
-- `POST /api/v1/match/batch` - Batch match recommendations
-- `GET /api/v1/recommendations/{user_id}` - Get personalized recommendations
-- `GET /api/v1/analytics/match-quality` - Match quality metrics
-- `GET /api/v1/analytics/model-performance` - Model performance metrics
-
-## Development
-
-### Project Structure
+## What is in the repo
 
 ```
 creatormarket/
-├── backend/               # Express.js backend API
-│   ├── controllers/       # Request handlers
-│   ├── middleware/        # Express middleware
-│   ├── models/           # Database models
-│   ├── routes/           # API routes
-│   ├── services/         # Business logic
-│   ├── utils/            # Utility functions
-│   └── db/               # Database migrations & seeds
-├── frontend/             # React web application
-│   ├── src/
-│   │   ├── components/   # Reusable UI components
-│   │   ├── pages/        # Application pages
-│   │   ├── layouts/      # Page layouts
-│   │   ├── content/      # Marketing content
-│   │   ├── services/     # API services
-│   │   ├── store/        # Redux store
-│   │   └── utils/        # Utility functions
-├── ml-service/           # Python ML service
-│   ├── app/              # FastAPI application
-│   ├── models/           # ML models
-│   ├── services/         # ML services
-│   └── utils/            # Utility functions
-├── docs/                 # Documentation
-│   ├── api/              # API documentation
-│   ├── architecture/     # Architecture docs
-│   ├── deployment/       # Deployment guides
-│   └── security/         # Security documentation
-└── scripts/              # Utility scripts
+├── frontend/          Vite + React 18 web app
+├── backend/           Express API (canonical entry: backend/src/server.js)
+├── ml-service/        FastAPI matching/scoring service
+├── backend/db/        Postgres/Supabase SQL files
+├── docs/              API, deployment notes, and docs/AUDIT-2026-12.md
+└── .github/workflows/ CI plus older manual-only workflows
 ```
 
-### Running Tests
+The frontend is a **web** app. Ignore leftover React Native screens under `frontend/src/screens` unless you are deliberately cleaning them up.
+
+The backend has more than one Express file. Use `backend/src/server.js`. `backend/server.js` re-exports that app and starts it when run directly. Do not use `backend/app.js` or `backend/dev-server.js` for new work.
+
+## Prerequisites
+
+- Node.js 20+
+- npm
+- Python 3.11+ for the ML service
+- A Supabase project, or local development without one (the API will use a mock database client)
+
+Redis is optional for the current local API path.
+
+## First-time setup
 
 ```bash
-# Backend tests
+git clone https://github.com/abmccull/creatormarket.git
+cd creatormarket
+
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+cp ml-service/.env.example ml-service/.env
+```
+
+Edit the env files with local values. Do not commit `.env` files.
+
+### Backend env that actually matters
+
+`backend/src/server.js` reads:
+
+- `JWT_SECRET` — required outside tests
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_KEY` or `SUPABASE_SERVICE_ROLE_KEY`
+- `PORT` — default `3000`
+- `CORS_ORIGIN` — comma-separated origins; local default includes `http://localhost:5173`
+
+If Supabase values are missing, development uses a mock client. Production refuses to start without them.
+
+### Frontend env
+
+Vite only exposes `VITE_*` variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+- `VITE_API_URL=http://localhost:3000`
+
+### Install
+
+```bash
+cd backend && npm ci
+cd ../frontend && npm ci
+cd ../ml-service && python3 -m pip install -r requirements.txt
+```
+
+## Run locally
+
+Use three terminals.
+
+**API** (http://localhost:3000):
+
+```bash
 cd backend
-npm test
-npm run test:coverage
+npm run dev
+```
 
-# Frontend tests
+Health check: `GET http://localhost:3000/health`  
+API root: `GET http://localhost:3000/api`
+
+**Web app** (http://localhost:5173):
+
+```bash
 cd frontend
-npm test
+npm run dev
+```
 
-# ML Service tests
+**ML service** (http://localhost:8001):
+
+```bash
 cd ml-service
-pytest tests/
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8001
 ```
 
-### Code Quality
+The ML process loads large models from `requirements.txt`. The schema tests do not need those models.
+
+## Database
+
+SQL lives in `backend/db/`:
+
+1. `001_schema.sql`
+2. `002_rls_policies.sql`
+3. `003_functions.sql`
+4. `004_seed_data.sql` — local sample data only
+
+`npm run db:migrate` and `npm run db:seed` do **not** execute SQL. They print the files to apply and refuse to run when `NODE_ENV=production`. Apply the files yourself with the Supabase SQL editor or `psql` against a local database.
+
+Never run seed data or migrations against production from this repo.
+
+## Useful commands
+
+### Backend
 
 ```bash
-# Backend linting
 cd backend
+npm run dev          # nodemon src/server.js
+npm start            # node src/server.js
 npm run lint
-npm run lint:fix
-
-# Frontend linting
-cd frontend
-npm run lint
+npm run type-check   # JavaScript syntax check
+npm test             # Jest suite in tests/core
 ```
 
-## Deployment
+### Frontend
 
-### Environment Configuration
+```bash
+cd frontend
+npm run dev
+npm run lint         # live Vite app paths
+npm run type-check   # live Vite app tsconfig
+npm test             # Vitest
+npm run build
+```
 
-The application supports three environments:
-- **Development**: Local development with hot reloading
-- **Staging**: Pre-production environment for testing
-- **Production**: Live production environment
+### ML service
 
-### Cloud Deployment
+```bash
+cd ml-service
+python -m pytest tests/test_schemas.py -q
+```
 
-Refer to [deployment documentation](./docs/deployment/README.md) for:
-- AWS deployment guide
-- Google Cloud deployment guide
-- Azure deployment guide
-- Kubernetes deployment
+## Current API surface
 
-## Security
+Canonical backend routes are mounted at `/api/v1`:
 
-### Security Features
+- `/api/v1/auth` — signup, login, logout, refresh, password reset
+- `/api/v1/users` — authenticated profile routes
+- `/api/v1/matches` — authenticated match routes
+- `/api/v1/search`
+- `/api/v1/admin` — admin role required
+- `/api/v1/integrations` — third-party integration stubs
 
-- **SOC 2 Type II Compliant**: Enterprise-grade security controls
-- **End-to-End Encryption**: All sensitive data encrypted in transit and at rest
-- **JWT Authentication**: Secure token-based authentication
-- **Rate Limiting**: Protection against abuse and DDoS
-- **CSRF Protection**: Cross-site request forgery prevention
-- **Input Validation**: Comprehensive input sanitization
-- **SQL Injection Prevention**: Parameterized queries
-- **XSS Protection**: Content Security Policy headers
-- **GDPR/CCPA Compliant**: Privacy regulations compliance
+Treat these as scaffold endpoints. Confirm behavior against the route files before building a client.
 
-### Security Best Practices
+## Frontend routes
 
-See [SECURITY.md](./SECURITY.md) for detailed security guidelines.
+Public:
 
-## Monitoring
+- `/`, `/about`, `/features`, `/pricing`, `/contact`
+- `/how-it-works`, `/for-creators`, `/for-brands`
 
-### Available Metrics
+Auth:
 
-- API response times
-- Database query performance
-- Match algorithm accuracy
-- User engagement metrics
-- System resource utilization
+- `/auth/login`, `/auth/signup`, `/auth/forgot-password`, `/auth/reset-password`
 
-### Monitoring Tools
+Signed-in placeholders:
 
-- **Application Monitoring**: New Relic / DataDog
-- **Log Management**: ELK Stack (Elasticsearch, Logstash, Kibana)
-- **Error Tracking**: Sentry
-- **Uptime Monitoring**: Pingdom / UptimeRobot
+- `/dashboard`, `/discovery`, `/matches`, `/chat`, `/profile`, `/settings`, `/agreements`, `/onboarding`
 
-## Contributing
+Pricing, metrics, and contact details on public pages are marked `[PLACEHOLDER: ...]` until real values exist.
 
-We welcome contributions! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+## Tests and CI
 
-### Development Workflow
+Pull requests and pushes to `main`/`develop` run `.github/workflows/ci.yml`:
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- backend install, lint, typecheck, test
+- frontend install, lint, typecheck, test, build
+- ML schema tests
 
-## Support
+Older workflows in `.github/workflows/` are manual (`workflow_dispatch`) only. Do not treat them as the merge check, and do not use them to deploy.
 
-### Documentation
+The maintained automated tests are:
 
-- [API Documentation](./docs/api/README.md)
-- [Architecture Guide](./ARCHITECTURE.md)
-- [Deployment Guide](./docs/deployment/README.md)
-- [Troubleshooting Guide](./docs/guides/troubleshooting.md)
+- `backend/tests/core/*.test.js`
+- `frontend/src/**/*.test.ts(x)`
+- `ml-service/tests/test_schemas.py`
 
-### Getting Help
+## Project conventions for new work
 
-- **Documentation**: Check our comprehensive [documentation](./docs)
-- **Issues**: Report bugs via [GitHub Issues](https://github.com/your-org/creatormarket/issues)
-- **Discussions**: Join our [GitHub Discussions](https://github.com/your-org/creatormarket/discussions)
-- **Email**: support@creatormarket.com
+- Keep secrets in env files. Never commit keys.
+- Keep match scores on the schema’s 0–100 scale.
+- Do not invent prices, reviews, statistics, or customer claims. Use `[PLACEHOLDER: ...]` until a real source exists.
+- Prefer `backend/src/` and the live Vite pages under `frontend/src/pages`, `routes`, `layouts`, and `lib`.
+- Read `docs/AUDIT-2026-12.md` before changing CI, auth, or dependencies.
+
+## Known limits
+
+- Signed-in product pages are stubs.
+- Frontend TypeScript models and SQL column names are not fully aligned.
+- Several npm advisories remain because the fix is a major upgrade.
+- Tracked files `Shopify Plus Recharge Accounts.xlsx`, `deck.pptx`, and `Creator_Brand_Equity_Partnership_Marketplace_PRD.zip` are still in git. Do not add more office/zip artifacts.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
-
-## Acknowledgments
-
-- Built with React 18, Express.js, FastAPI, and PostgreSQL (Supabase)
-- ML models powered by TensorFlow and scikit-learn
-- Infrastructure automation with Terraform and cloud services
-- Special thanks to all contributors and the open-source community
-
----
-
-**Version**: 1.0.0
-**Last Updated**: January 21, 2025
-**Status**: Production Ready
+No root license file is present in this repository. Backend package metadata lists MIT; confirm licensing with the repository owner before reuse.

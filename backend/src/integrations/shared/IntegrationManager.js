@@ -334,11 +334,13 @@ class IntegrationManager {
 
     try {
       switch (serviceName) {
-        case 'youtube':
+        case 'youtube': {
           const youtubeScheduler = this.getScheduler('youtube');
           // TODO: Implement force sync for specific user
           // await youtubeScheduler.syncSpecificUser(userId);
+          void youtubeScheduler;
           break;
+        }
         case 'tiktok':
           // TODO: Implement TikTok force sync
           break;

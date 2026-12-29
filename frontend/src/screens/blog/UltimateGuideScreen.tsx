@@ -327,7 +327,7 @@ export const UltimateGuideScreen: React.FC = () => {
           <QuoteBox>
             "The best creator partnerships feel less like sponsorships and more like co-founding relationships. 
             When creators have skin in the game, the quality and authenticity of their content skyrockets."
-            <footer>— Sarah Chen, Lifestyle Creator with 2.3M followers</footer>
+            <footer>— [PLACEHOLDER: quote attribution]</footer>
           </QuoteBox>
         </ContentSection>
 

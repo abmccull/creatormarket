@@ -209,7 +209,7 @@ export const ForBrandsPage: React.FC = () => {
     {
       icon: '📉',
       title: 'Lower Customer Acquisition Costs',
-      description: 'Equity-aligned creators work harder to drive conversions since their success depends on your growth, reducing CAC by up to 60%.',
+      description: 'Equity-aligned creators may be more invested in long-term brand outcomes. [PLACEHOLDER: CAC impact is not published.]',
       variant: 'gradient' as const
     },
     {
@@ -306,40 +306,40 @@ export const ForBrandsPage: React.FC = () => {
 
   const caseStudies = [
     {
-      quote: "Our CAC dropped 60% after switching to equity partnerships. Creators became true advocates, promoting us organically beyond their contracted content. Revenue grew 400% in 18 months.",
+      quote: "[PLACEHOLDER: customer testimonial not available]",
       author: {
-        name: "Sarah Kim",
-        role: "CMO",
-        company: "FitTech Startup"
+        name: "[PLACEHOLDER: name]",
+        role: "[PLACEHOLDER: role]",
+        company: "[PLACEHOLDER: affiliation]"
       },
       metrics: {
-        label: "CAC Reduction",
-        value: "60%"
+        label: "[PLACEHOLDER: metric label]",
+        value: "[PLACEHOLDER]"
       },
       variant: 'featured' as const
     },
     {
-      quote: "We gave 1.5% equity to 5 creators instead of spending $300K on traditional sponsorships. The content quality was incredible and conversions were 3x higher than paid ads.",
+      quote: "[PLACEHOLDER: customer testimonial not available]",
       author: {
-        name: "Marcus Chen",
-        role: "Founder",
-        company: "EcoHome Products"
+        name: "[PLACEHOLDER: name]",
+        role: "[PLACEHOLDER: role]",
+        company: "[PLACEHOLDER: affiliation]"
       },
       metrics: {
-        label: "Conversion Rate vs Paid Ads",
-        value: "3.2x"
+        label: "[PLACEHOLDER: metric label]",
+        value: "[PLACEHOLDER]"
       }
     },
     {
-      quote: "Equity partnerships transformed our B2B SaaS marketing. Creators understood our product deeply and created educational content that generated 500+ enterprise leads.",
+      quote: "[PLACEHOLDER: customer testimonial not available]",
       author: {
-        name: "Jennifer Lopez",
-        role: "VP Marketing",
-        company: "CloudTech Solutions"
+        name: "[PLACEHOLDER: name]",
+        role: "[PLACEHOLDER: role]",
+        company: "[PLACEHOLDER: affiliation]"
       },
       metrics: {
-        label: "Enterprise Leads Generated",
-        value: "500+"
+        label: "[PLACEHOLDER: metric label]",
+        value: "[PLACEHOLDER]"
       }
     }
   ];

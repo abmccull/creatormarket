@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import styled from 'styled-components'
 import { useAuth } from '@/hooks/useAuth'
 import { useAppSelector } from '@store/index'
+import { getProfileLabel } from '@/utils/profileLabel'
 
 interface MainLayoutProps {
   children: ReactNode
@@ -65,7 +66,7 @@ const NavItem = styled(Link)<{ isActive: boolean }>`
   }
 `
 
-const Main = styled.main`
+const Main = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -188,9 +189,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           <ProfileButton onClick={signOut}>
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: '500' }}>
-                {userType === 'creator'
-                  ? (profile as any)?.display_name
-                  : (profile as any)?.company_name}
+                {getProfileLabel(profile, userType)}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 {userType === 'creator' ? 'Creator' : 'Brand'}

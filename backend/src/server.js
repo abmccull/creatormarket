@@ -85,52 +85,59 @@ app.use(notFoundHandler);
 // Global error handler (must be last)
 app.use(errorHandler);
 
-// Start server
+// Start server only when executed directly so tests can import the app.
 const PORT = config.server.port;
 
-const server = app.listen(PORT, () => {
-  console.log(`\\n🚀 Creator Market API Server`);
-  console.log(`📡 Environment: ${config.server.env}`);
-  console.log(`🌐 Server running on port ${PORT}`);
-  console.log(`📋 API Version: ${config.server.apiVersion}`);
-  console.log(`🔗 API Base URL: http://localhost:${PORT}/api/${config.server.apiVersion}`);
-  console.log(`❤️  Health Check: http://localhost:${PORT}/health`);
-  console.log('\\n📚 Available Endpoints:');
-  console.log('   AUTH: /api/v1/auth/*');
-  console.log('   USERS: /api/v1/users/*');
-  console.log('   MATCHES: /api/v1/matches/*');
-  console.log('   SEARCH: /api/v1/search/*');
-  console.log('   ADMIN: /api/v1/admin/*');
-  console.log('   INTEGRATIONS: /api/v1/integrations/*');
-  console.log('\\n✅ Server ready to accept connections\\n');
-});
-
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('\\n🛑 SIGTERM received, shutting down gracefully...');
-  server.close(() => {
-    console.log('✅ Server closed');
-    process.exit(0);
+function startServer() {
+  const server = app.listen(PORT, () => {
+    console.log(`\nCreator Market API Server`);
+    console.log(`Environment: ${config.server.env}`);
+    console.log(`Server running on port ${PORT}`);
+    console.log(`API Version: ${config.server.apiVersion}`);
+    console.log(`API Base URL: http://localhost:${PORT}/api/${config.server.apiVersion}`);
+    console.log(`Health Check: http://localhost:${PORT}/health`);
+    console.log('\nAvailable Endpoints:');
+    console.log('   AUTH: /api/v1/auth/*');
+    console.log('   USERS: /api/v1/users/*');
+    console.log('   MATCHES: /api/v1/matches/*');
+    console.log('   SEARCH: /api/v1/search/*');
+    console.log('   ADMIN: /api/v1/admin/*');
+    console.log('   INTEGRATIONS: /api/v1/integrations/*');
+    console.log('\nServer ready to accept connections\n');
   });
-});
 
-process.on('SIGINT', () => {
-  console.log('\\n🛑 SIGINT received, shutting down gracefully...');
-  server.close(() => {
-    console.log('✅ Server closed');
-    process.exit(0);
+  process.on('SIGTERM', () => {
+    console.log('\nSIGTERM received, shutting down gracefully...');
+    server.close(() => {
+      console.log('Server closed');
+      process.exit(0);
+    });
   });
-});
 
-// Handle uncaught exceptions
-process.on('uncaughtException', (error) => {
-  console.error('❌ Uncaught Exception:', error);
-  process.exit(1);
-});
+  process.on('SIGINT', () => {
+    console.log('\nSIGINT received, shutting down gracefully...');
+    server.close(() => {
+      console.log('Server closed');
+      process.exit(0);
+    });
+  });
 
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
-  process.exit(1);
-});
+  process.on('uncaughtException', (error) => {
+    console.error('Uncaught Exception:', error);
+    process.exit(1);
+  });
 
+  process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+    process.exit(1);
+  });
+
+  return server;
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+app.startServer = startServer;
 module.exports = app;

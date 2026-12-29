@@ -136,6 +136,11 @@ docs/.vuepress/dist/
 .terraform/
 .terraform.lock.hcl
 
+# Local office/binary artifacts that should not be added going forward
+*.xlsx
+*.pptx
+*.zip
+
 # Miscellaneous
 .grunt
 .lock-wscript

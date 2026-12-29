@@ -38,5 +38,5 @@ interface LoadingSpinnerProps {
 }
 
 export default function LoadingSpinner({ size = 'md', className }: LoadingSpinnerProps) {
-  return <Spinner size={size} className={className} />
+  return <Spinner size={size} className={className} role="status" aria-label="Loading" />
 }

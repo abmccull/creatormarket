@@ -1,21 +1,7 @@
-import { Platform } from 'react-native';
-
 export const fonts = {
-  heading: Platform.select({
-    ios: 'Montserrat',
-    android: 'Montserrat-Regular',
-    default: 'Montserrat',
-  }),
-  body: Platform.select({
-    ios: 'Open Sans',
-    android: 'OpenSans-Regular',
-    default: 'Open Sans',
-  }),
-  mono: Platform.select({
-    ios: 'Courier New',
-    android: 'monospace',
-    default: 'Courier New',
-  }),
+  heading: 'Montserrat',
+  body: 'Open Sans',
+  mono: 'Courier New',
 } as const;
 
 export const fontWeights = {

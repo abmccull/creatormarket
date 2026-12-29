@@ -1,5 +1,17 @@
 require('dotenv').config();
 
+function resolveJwtSecret() {
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+
+  if ((process.env.NODE_ENV || 'development') === 'test') {
+    return 'test-jwt-secret-min-32-characters-long';
+  }
+
+  throw new Error('JWT_SECRET environment variable is required');
+}
+
 const config = {
   server: {
     port: process.env.PORT || 3000,
@@ -8,9 +20,9 @@ const config = {
   },
   
   jwt: {
-    secret: process.env.JWT_SECRET || 'fallback-secret-for-development',
-    expiresIn: process.env.JWT_EXPIRES_IN || '24h',
-    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d'
+    secret: resolveJwtSecret(),
+    expiresIn: process.env.JWT_EXPIRES_IN || process.env.JWT_EXPIRE || '24h',
+    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || process.env.JWT_REFRESH_EXPIRE || '7d'
   },
   
   security: {
@@ -22,14 +34,14 @@ const config = {
   },
   
   cors: {
-    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:3001'],
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:5173', 'http://localhost:3001'],
     credentials: process.env.CORS_CREDENTIALS === 'true'
   },
   
   supabase: {
     url: process.env.SUPABASE_URL,
     anonKey: process.env.SUPABASE_ANON_KEY,
-    serviceKey: process.env.SUPABASE_SERVICE_KEY
+    serviceKey: process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
   },
   
   thirdParty: {
@@ -99,7 +111,12 @@ if (config.server.env === 'production') {
     'SUPABASE_SERVICE_KEY'
   ];
   
-  const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+  const missingVars = requiredEnvVars.filter((varName) => {
+    if (varName === 'SUPABASE_SERVICE_KEY') {
+      return !process.env.SUPABASE_SERVICE_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY;
+    }
+    return !process.env[varName];
+  });
   
   if (missingVars.length > 0) {
     throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
